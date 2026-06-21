@@ -31,11 +31,16 @@ import { promptAction } from '@kit.ArkUI'
     }
   }
 
+  @State likeScale: number = 1
+  @State collectScale: number = 1
+
   toggleLike(): void {
     this.isLiked = !this.isLiked; this.likes += this.isLiked ? 1 : -1
+    this.likeScale = 1.4; animateTo({ duration: 150, curve: Curve.EaseOut }, () => { this.likeScale = 1 })
   }
   toggleCollect(): void {
     this.isCollected = !this.isCollected; this.collects += this.isCollected ? 1 : -1
+    this.collectScale = 1.4; animateTo({ duration: 150, curve: Curve.EaseOut }, () => { this.collectScale = 1 })
     if (this.isCollected) promptAction.showToast({ message: '已收藏', duration: 1500 })
   }
   copyPrompt(): void {
@@ -114,12 +119,12 @@ import { promptAction } from '@kit.ArkUI'
           // Action bar
           Row() {
             Row() {
-              Text(this.isLiked ? '❤️' : '🤍').fontSize(22)
+              Text(this.isLiked ? '❤️' : '🤍').fontSize(22).scale({ x: this.likeScale, y: this.likeScale })
               Text(this.likes.toString()).fontSize(F_SM).fontColor(C_TEXT2).margin({ left: S_XS })
             }.onClick(() => { this.toggleLike() })
 
             Row() {
-              Text(this.isCollected ? '⭐' : '☆').fontSize(22)
+              Text(this.isCollected ? '⭐' : '☆').fontSize(22).scale({ x: this.collectScale, y: this.collectScale })
               Text(this.collects.toString()).fontSize(F_SM).fontColor(C_TEXT2).margin({ left: S_XS })
             }.margin({ left: 24 }).onClick(() => { this.toggleCollect() })
 

@@ -3,6 +3,7 @@ import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY,
 import { Post, User } from '../common/Models'
 import { MOCK_POSTS, MOCK_USERS } from '../common/MockData'
 import router from '@ohos.router'
+import { promptAction } from '@kit.ArkUI'
 
 @Entry @Component
 export struct UserPage {
@@ -43,6 +44,9 @@ export struct UserPage {
           Column() { Text(this.currentUser.postCount.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('作品').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
         }.width('100%').margin({ top: S_MD })
         Button('+ 关注').fontSize(F_BODY).fontColor('#FFFFFF').backgroundColor(C_PRIMARY).borderRadius(20).height(36).width('60%').margin({ top: S_MD })
+          .onClick(() => {
+            promptAction.showToast({ message: '已关注 ' + this.currentUser.displayName + ' 🐕', duration: 1500 })
+          })
       }.width('100%').padding(S_LG).backgroundColor(C_CARD)
 
       List() {

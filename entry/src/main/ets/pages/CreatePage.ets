@@ -101,6 +101,20 @@ import { promptAction } from '@kit.ArkUI'
             }
           }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
 
+          // Images
+          Column() {
+            Text('添加图片 (最多9张)').fontSize(F_SM).fontColor(C_TEXT2).margin({ bottom: S_SM }).width('100%')
+            Row() {
+              Column() {
+                Text('📷').fontSize(28)
+                Text('选择图片').fontSize(10).fontColor(C_TEXT3)
+              }
+              .width(72).height(72).borderRadius(R_MD).backgroundColor(C_CARD).borderWidth(1).borderColor(C_BORDER)
+              .justifyContent(FlexAlign.Center).margin({ right: S_SM })
+              .onClick(() => { promptAction.showToast({ message: '模拟选择图片', duration: 1000 }) })
+            }
+          }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
+
           Column().height(80)
         }.width('100%')
       }.layoutWeight(1).width('100%')

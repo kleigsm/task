@@ -1,25 +1,40 @@
 import { C_PRIMARY, C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_BORDER, C_GLASS,
-  S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, R_XL, F_CAPT, F_SM, F_BODY, F_LG,
+  S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, R_XL, F_CAPT, F_SM, F_BODY,
   CATEGORIES, Category } from '../common/Constants'
-import { Post, User } from '../common/Models'
-import { MOCK_POSTS, MOCK_USERS } from '../common/MockData'
+import { Post } from '../common/Models'
+import { MOCK_POSTS } from '../common/MockData'
 import router from '@ohos.router'
 
 @Component struct PostCard {
   @ObjectLink post: Post
 
+  getCatColor(cat: string): string {
+    if (cat === 'prompt') return '#E3F2FD'
+    if (cat === 'skill') return '#F3E5F5'
+    if (cat === 'vibe') return '#E8F5E9'
+    if (cat === 'tutorial') return '#FFF3E0'
+    return '#ECEFF1'
+  }
+  getCatGradient(cat: string): [string, string] {
+    if (cat === 'prompt') return ['#667eea', '#764ba2']
+    if (cat === 'skill') return ['#f093fb', '#f5576c']
+    if (cat === 'vibe') return ['#4facfe', '#00f2fe']
+    if (cat === 'tutorial') return ['#fa709a', '#fee140']
+    return ['#a8edea', '#fed6e3']
+  }
+
   build() {
     Column() {
-      // Image placeholder
       Column() {
-        Text(this.post.user.avatar || this.post.category === 'prompt' ? '💬' :
-          this.post.category === 'skill' ? '🛠' : this.post.category === 'vibe' ? '⚡' : this.post.category === 'tutorial' ? '📖' : '🔧')
+        Text(this.post.category === 'prompt' ? '💬' : this.post.category === 'skill' ? '🛠' :
+          this.post.category === 'vibe' ? '⚡' : this.post.category === 'tutorial' ? '📖' : '🔧')
           .fontSize(36)
       }
       .width('100%').height(120).borderRadius({ topLeft: R_LG, topRight: R_LG })
-      .backgroundColor(this.post.category === 'prompt' ? '#E3F2FD' :
-        this.post.category === 'skill' ? '#F3E5F5' : this.post.category === 'vibe' ? '#E8F5E9' :
-        this.post.category === 'tutorial' ? '#FFF3E0' : '#ECEFF1')
+      .linearGradient({ direction: GradientDirection.TopLeft, colors: [
+        [this.getCatGradient(this.post.category)[0], 0],
+        [this.getCatGradient(this.post.category)[1], 1]
+      ]})
       .justifyContent(FlexAlign.Center)
 
       Column() {
@@ -27,19 +42,19 @@ import router from '@ohos.router'
           .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis }).width('100%').lineHeight(20)
 
         Row() {
-          Text(this.post.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3).maxLines(1)
-          Blank()
           Row() {
-            Image($r('sys.symbol.heart')).width(12).height(12).fillColor(C_TEXT3)
-            Text(this.post.likes > 999 ? (this.post.likes/1000).toFixed(1) + 'k' : this.post.likes.toString())
-              .fontSize(10).fontColor(C_TEXT3).margin({ left: 2 })
-          }
+            Circle({ width: 16, height: 16 }).fill('#E3F2FD')
+            Text(this.post.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ left: S_XS }).maxLines(1)
+          }.flexShrink(1)
+          Blank()
+          Text('❤ ' + (this.post.likes > 999 ? (this.post.likes/1000).toFixed(1) + 'k' : this.post.likes.toString()))
+            .fontSize(10).fontColor(this.post.isLiked ? '#FF4757' : C_TEXT3)
         }.width('100%').margin({ top: S_SM })
       }
-      .padding({ left: S_MD, right: S_MD, top: S_MD, bottom: S_MD }).alignItems(HorizontalAlign.Start)
-      .width('100%')
+      .padding({ left: S_MD, right: S_MD, top: S_MD, bottom: S_MD }).alignItems(HorizontalAlign.Start).width('100%')
     }
     .width('100%').borderRadius(R_LG).backgroundColor(C_CARD)
+    .shadow({ radius: 4, color: '#00000008', offsetY: 2 })
     .onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: this.post.id } }) })
   }
 }
@@ -47,6 +62,7 @@ import router from '@ohos.router'
 @Component export struct FeedPage {
   @State posts: Post[] = MOCK_POSTS
   @State activeCat: string = 'all'
+  @State sortNew: boolean = true
   @State leftPosts: Post[] = []
   @State rightPosts: Post[] = []
 
@@ -54,7 +70,9 @@ import router from '@ohos.router'
 
   filterPosts(catId: string): void {
     this.activeCat = catId
-    let filtered = catId === 'all' ? [...MOCK_POSTS] : MOCK_POSTS.filter(p => p.category === catId)
+    let filtered = catId === 'all' ? [...MOCK_POSTS] : MOCK_POSTS.filter((p: Post) => p.category === catId)
+    if (this.sortNew) { filtered.sort((a: Post, b: Post) => b.createdAt.localeCompare(a.createdAt)) }
+    else { filtered.sort((a: Post, b: Post) => b.likes - a.likes) }
     this.leftPosts = []; this.rightPosts = []
     for (let i = 0; i < filtered.length; i++) {
       if (i % 2 === 0) this.leftPosts.push(filtered[i])
@@ -63,9 +81,10 @@ import router from '@ohos.router'
     this.posts = filtered
   }
 
+  toggleSort(): void { this.sortNew = !this.sortNew; this.filterPosts(this.activeCat) }
+
   build() {
     Column() {
-      // Category tabs
       Row() {
         Scroll() {
           Row() {
@@ -79,10 +98,12 @@ import router from '@ohos.router'
                 .onClick(() => { this.filterPosts(cat.id) })
             }, (cat: Category) => cat.id)
           }.padding({ left: S_LG })
-        }.scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off)
+        }.scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off).layoutWeight(1)
+        Text(this.sortNew ? '最新' : '最热').fontSize(F_SM).fontColor(C_PRIMARY).fontWeight(FontWeight.Bold)
+          .padding({ left: S_MD, right: S_LG, top: S_SM, bottom: S_SM })
+          .onClick(() => { this.toggleSort() })
       }.width('100%').padding({ top: S_SM, bottom: S_SM }).backgroundColor(C_CARD)
 
-      // Waterfall
       Row() {
         List() {
           ForEach(this.leftPosts, (post: Post) => {

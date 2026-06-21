@@ -72,7 +72,11 @@ import router from '@ohos.router'
           }, (p: Post) => p.id)
         }.layoutWeight(1).width('100%')
       } else {
-        Column() { Text('暂无草稿').fontSize(F_BODY).fontColor(C_TEXT3).margin({ top: 40 }) }.width('100%').layoutWeight(1)
+        Column() {
+          Text('📝').fontSize(48)
+          Text('暂无草稿').fontSize(F_BODY).fontColor(C_TEXT3)
+          Text('发布时可保存草稿').fontSize(F_CAPT).fontColor(C_TEXT2).margin({ top: 4 })
+        }.width('100%').layoutWeight(1).justifyContent(FlexAlign.Center)
       }
 
       Row() {
