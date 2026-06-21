@@ -95,7 +95,7 @@ import { promptAction } from '@kit.ArkUI'
               ForEach(this.post.tags, (t: string) => {
                 Text('#' + t).fontSize(F_CAPT).fontColor(C_PRIMARY).margin({ right: S_SM })
               })
-            }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM }).flexWrap(FlexWrap.Wrap)
+            }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM })
           }
 
           // Prompt block

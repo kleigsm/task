@@ -20,7 +20,7 @@ export const C_LIKE = '#FF4757'
 export const C_COLLECT = '#FFD700'
 
 // ── Spacing ──
-export const S_XS = 4; export const S_SM = 8; export const S_MD = 12; export const S_LG = 16; export const S_XL = 20; export const S_2XL = 24
+export const S_XS = 4; export const S_SM = 8; export const S_MD = 12; export const S_LG = 16; export const S_XL = 20; export const S_2XL = 24; export const SPACE_2XL = 24
 export const R_SM = 8; export const R_MD = 12; export const R_LG = 16; export const R_XL = 20
 
 // ── Font ──

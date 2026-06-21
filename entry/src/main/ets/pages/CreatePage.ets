@@ -64,14 +64,14 @@ import { promptAction } from '@kit.ArkUI'
           Column() {
             Text('分类').fontSize(F_SM).fontColor(C_TEXT2).margin({ bottom: S_SM }).width('100%')
             Row() {
-              ForEach(CATEGORIES.slice(1), (c: typeof CATEGORIES[0]) => {
+              ForEach(CATEGORIES.slice(1), (c: Category) => {
                 Text(c.icon + ' ' + c.name).fontSize(F_SM)
                   .fontColor(this.category === c.id ? '#FFFFFF' : C_TEXT2)
                   .padding({ left: S_MD, right: S_MD, top: S_SM, bottom: S_SM }).borderRadius(16).margin({ right: S_SM })
                   .backgroundColor(this.category === c.id ? C_PRIMARY : C_CARD).borderWidth(1).borderColor(C_BORDER)
                   .onClick(() => { this.category = c.id })
-              }, (c: typeof CATEGORIES[0]) => c.id)
-            }.flexWrap(FlexWrap.Wrap)
+              }, (c: Category) => c.id)
+            }
           }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
 
           // Target model
@@ -84,21 +84,21 @@ import { promptAction } from '@kit.ArkUI'
                   .backgroundColor(this.targetModel === m ? C_BLUE : C_CARD).borderWidth(1).borderColor(C_BORDER)
                   .onClick(() => { this.targetModel = m })
               })
-            }.flexWrap(FlexWrap.Wrap)
+            }
           }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
 
           // Tags
           Column() {
             Text('标签 (最多5个)').fontSize(F_SM).fontColor(C_TEXT2).margin({ bottom: S_SM }).width('100%')
             Row() {
-              ForEach(HOT_TAGS.slice(0, 12), (t: typeof HOT_TAGS[0]) => {
+              ForEach(HOT_TAGS.slice(0, 12), (t: VTag) => {
                 Text(t.name).fontSize(F_SM)
                   .fontColor(this.tags.includes(t.name) ? '#FFFFFF' : C_TEXT2)
                   .padding({ left: S_MD, right: S_MD, top: S_SM, bottom: S_SM }).borderRadius(16).margin({ right: S_SM, bottom: S_SM })
                   .backgroundColor(this.tags.includes(t.name) ? C_PRIMARY : C_CARD).borderWidth(1).borderColor(C_BORDER)
                   .onClick(() => { this.toggleTag(t.name) })
               })
-            }.flexWrap(FlexWrap.Wrap)
+            }
           }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
 
           Column().height(80)

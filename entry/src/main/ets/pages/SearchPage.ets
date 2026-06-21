@@ -78,7 +78,7 @@ import { preferences } from '@kit.ArkData'
                   .backgroundColor(C_CARD).borderRadius(16).margin({ right: S_SM, bottom: S_SM })
                   .onClick(() => { this.query = h; this.doSearch(h) })
               }, (h: string) => h)
-            }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM }).flexWrap(FlexWrap.Wrap)
+            }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM })
           }
 
           Text('热门标签').fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
@@ -90,7 +90,7 @@ import { preferences } from '@kit.ArkData'
                 .backgroundColor(C_CARD).borderRadius(16).margin({ right: S_SM, bottom: S_SM })
                 .onClick(() => { this.doSearch(t.name) })
             }, (t: VTag) => t.id)
-          }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM }).flexWrap(FlexWrap.Wrap)
+          }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM })
         }.width('100%')
       }
     }.width('100%').height('100%').backgroundColor(C_BG)
