@@ -1,18 +1,17 @@
 import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BORDER,
-  S_XS, S_SM, S_MD, S_LG, S_XL, R_LG, F_CAPT, F_SM, F_BODY, F_LG, F_H3 } from '../common/Constants'
+  S_XS, S_SM, S_MD, S_LG, S_XL, S_2XL, R_LG, F_CAPT, F_SM, F_BODY, F_LG, F_H3 } from '../common/Constants'
 import { Post } from '../common/Models'
 import { CURRENT_USER, MOCK_POSTS } from '../common/MockData'
 import router from '@ohos.router'
 
 @Component export struct ProfilePage {
   @State tab: number = 0
-  @State user = CURRENT_USER
-  private myPosts: Post[] = MOCK_POSTS.filter(p => p.user.id === 'me' || p.isLiked)
-  private collected: Post[] = MOCK_POSTS.filter(p => p.isCollected)
+  private user = CURRENT_USER
+  private myPosts: Post[] = MOCK_POSTS.filter((p: Post) => p.isLiked)
+  private collected: Post[] = MOCK_POSTS.filter((p: Post) => p.isCollected)
 
   build() {
     Column() {
-      // Header
       Column() {
         Row() {
           Circle({ width: 64, height: 64 }).fill('#E3F2FD').margin({ right: S_LG })
@@ -26,17 +25,14 @@ import router from '@ohos.router'
             .borderRadius(16).borderWidth(1).borderColor(C_PRIMARY)
             .onClick(() => { router.pushUrl({ url: 'pages/EditProfilePage' }) })
         }.width('100%')
-
         Text(this.user.bio).fontSize(F_BODY).fontColor(C_TEXT2).margin({ top: S_MD }).width('100%')
-
         Row() {
           Column() { Text(this.user.followers.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('粉丝').fontSize(F_CAPT).fontColor(C_TEXT3) }
-          Column() { Text(this.user.following.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL }) }
-          Column() { Text(this.user.likesReceived.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('获赞').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL }) }
+          Column() { Text(this.user.following.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
+          Column() { Text(this.user.likesReceived.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('获赞').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
         }.width('100%').margin({ top: S_MD })
       }.width('100%').padding(S_LG).backgroundColor(C_CARD)
 
-      // Tabs
       Row() {
         ForEach(['我的发布', '我的收藏', '草稿箱'], (t: string, i: number) => {
           Text(t).fontSize(F_BODY).fontColor(this.tab === i ? C_PRIMARY : C_TEXT2)
@@ -47,7 +43,6 @@ import router from '@ohos.router'
         }, (t: string, i: number) => i.toString())
       }.width('100%').backgroundColor(C_CARD)
 
-      // Content
       if (this.tab === 0) {
         List() {
           ForEach(this.myPosts, (p: Post) => {
@@ -83,7 +78,7 @@ import router from '@ohos.router'
       Row() {
         Text('设置').fontSize(F_SM).fontColor(C_TEXT2).onClick(() => { router.pushUrl({ url: 'pages/SettingsPage' }) })
         Text('收藏').fontSize(F_SM).fontColor(C_TEXT2).margin({ left: S_2XL }).onClick(() => { router.pushUrl({ url: 'pages/CollectionPage' }) })
-      }.width('100%').padding({ left: S_LG, top: S_MD }).backgroundColor(C_CARD).margin({ top: S_SM })
+      }.width('100%').padding({ left: S_LG, top: S_MD, bottom: S_MD }).backgroundColor(C_CARD)
     }.width('100%').height('100%').backgroundColor(C_BG)
   }
 }
