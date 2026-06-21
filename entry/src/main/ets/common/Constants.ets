@@ -53,7 +53,7 @@ export const TARGET_MODELS = ['通用', 'GPT-4', 'GPT-4o', 'Claude Opus', 'Claud
 
 // ── SPACING ALIASES for backward compat ──
 export const SPACE_XS = S_XS; export const SPACE_SM = S_SM; export const SPACE_MD = S_MD
-export const SPACE_LG = S_LG; export const SPACE_XL = S_XL; export const SPACE_2XL = S_2XL
+export const SPACE_LG = S_LG; export const SPACE_XL = S_XL
 export const RADIUS_SM = R_SM; export const RADIUS_MD = R_MD; export const RADIUS_LG = R_LG; export const RADIUS_XL = R_XL
 export const FONT_CAPTION = F_CAPT; export const FONT_BODY_SM = F_SM; export const FONT_BODY = F_BODY
 export const FONT_BODY_LG = F_LG; export const FONT_HEADING = F_H2

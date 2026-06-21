@@ -1,6 +1,6 @@
 import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BLUE, C_BORDER,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, F_SM, F_BODY, F_LG, F_H3,
-  CATEGORIES, TARGET_MODELS, HOT_TAGS } from '../common/Constants'
+  CATEGORIES, TARGET_MODELS, HOT_TAGS, Category, VTag } from '../common/Constants'
 import { promptAction } from '@kit.ArkUI'
 
 @Component export struct CreatePage {

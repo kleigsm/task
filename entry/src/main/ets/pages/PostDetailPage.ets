@@ -6,7 +6,7 @@ import router from '@ohos.router'
 import { pasteboard } from '@kit.BasicServicesKit'
 import { promptAction } from '@kit.ArkUI'
 
-@Component export struct PostDetailPage {
+@Entry @Component export struct PostDetailPage {
   @State post: Post = new Post()
   @State comments: Comment[] = []
   @State commentText: string = ''
@@ -121,12 +121,12 @@ import { promptAction } from '@kit.ArkUI'
             Row() {
               Text(this.isCollected ? '⭐' : '☆').fontSize(22)
               Text(this.collects.toString()).fontSize(F_SM).fontColor(C_TEXT2).margin({ left: S_XS })
-            }.margin({ left: S_2XL }).onClick(() => { this.toggleCollect() })
+            }.margin({ left: 24 }).onClick(() => { this.toggleCollect() })
 
             Row() {
               Text('💬').fontSize(22)
               Text(this.comments.length.toString()).fontSize(F_SM).fontColor(C_TEXT2).margin({ left: S_XS })
-            }.margin({ left: S_2XL }).onClick(() => { this.showCommentInput = true })
+            }.margin({ left: 24 }).onClick(() => { this.showCommentInput = true })
 
             Blank()
           }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })

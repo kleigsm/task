@@ -2,7 +2,7 @@ import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BORDER,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_LG, F_SM, F_BODY, F_LG, APP_NAME, APP_VERSION } from '../common/Constants'
 import router from '@ohos.router'
 
-@Component export struct SettingsPage {
+@Entry @Component export struct SettingsPage {
   @State isDark: boolean = false
 
   build() {
@@ -33,7 +33,7 @@ import router from '@ohos.router'
       Column() {
         Text(APP_NAME + ' v' + APP_VERSION).fontSize(F_SM).fontColor(C_TEXT2)
         Text('Vibe your code, share your prompt').fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
-      }.width('100%').padding(S_XL).alignItems(HorizontalAlign.Center).margin({ top: S_2XL })
+      }.width('100%').padding(S_XL).alignItems(HorizontalAlign.Center).margin({ top: 24 })
 
       Button('退出登录').fontSize(F_BODY).fontColor(C_PRIMARY).backgroundColor(C_CARD).borderRadius(22)
         .borderWidth(1).borderColor(C_PRIMARY).height(44).width('80%').margin({ top: S_LG })

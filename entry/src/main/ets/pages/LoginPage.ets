@@ -3,7 +3,7 @@ import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_DARK, C_BORDER,
 import { promptAction } from '@kit.ArkUI'
 import router from '@ohos.router'
 
-@Component export struct LoginPage {
+@Entry @Component export struct LoginPage {
   @State phone: string = ''
   @State code: string = ''
   @State isRegister: boolean = false

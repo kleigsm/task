@@ -4,7 +4,7 @@ import { Post, User } from '../common/Models'
 import { MOCK_POSTS, MOCK_USERS } from '../common/MockData'
 import router from '@ohos.router'
 
-@Component
+@Entry @Component
 export struct UserPage {
   @State currentUser: User = MOCK_USERS[0]
   private userPosts: Post[] = []
