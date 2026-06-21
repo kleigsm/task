@@ -6,7 +6,7 @@ import router from '@ohos.router'
 import { promptAction } from '@kit.ArkUI'
 
 @Entry @Component
-export struct UserPage {
+struct UserPage {
   @State currentUser: User = MOCK_USERS[0]
   private userPosts: Post[] = []
 

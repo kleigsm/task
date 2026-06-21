@@ -4,7 +4,7 @@ import { Post } from '../common/Models'
 import { MOCK_POSTS } from '../common/MockData'
 import router from '@ohos.router'
 
-@Entry @Component export struct CollectionPage {
+@Entry @Component struct CollectionPage {
   @State posts: Post[] = MOCK_POSTS.filter((p: Post) => p.isCollected)
 
   remove(id: string): void {

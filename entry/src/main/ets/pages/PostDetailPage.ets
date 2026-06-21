@@ -6,7 +6,7 @@ import router from '@ohos.router'
 import { pasteboard } from '@kit.BasicServicesKit'
 import { promptAction } from '@kit.ArkUI'
 
-@Entry @Component export struct PostDetailPage {
+@Entry @Component struct PostDetailPage {
   @State post: Post = new Post()
   @State comments: Comment[] = []
   @State commentText: string = ''

@@ -4,7 +4,7 @@ import { CURRENT_USER } from '../common/MockData'
 import router from '@ohos.router'
 import { promptAction } from '@kit.ArkUI'
 
-@Entry @Component export struct EditProfilePage {
+@Entry @Component struct EditProfilePage {
   @State name: string = CURRENT_USER.displayName
   @State bio: string = CURRENT_USER.bio
   @State username: string = CURRENT_USER.username

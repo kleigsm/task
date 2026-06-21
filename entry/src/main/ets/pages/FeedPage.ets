@@ -31,7 +31,7 @@ import router from '@ohos.router'
           .fontSize(36)
       }
       .width('100%').height(120).borderRadius({ topLeft: R_LG, topRight: R_LG })
-      .linearGradient({ direction: GradientDirection.TopLeft, colors: [
+      .linearGradient({ direction: GradientDirection.Top, colors: [
         [this.getCatGradient(this.post.category)[0], 0],
         [this.getCatGradient(this.post.category)[1], 1]
       ]})
