@@ -1,23 +1,64 @@
-@Entry
-@Component
-struct Index {
-  @State message: string = 'Hello World';
+import { C_PRIMARY, C_BG, C_TEXT2, C_TEXT3, C_CARD, C_BORDER, S_XS, S_SM, R_MD, F_CAPT, ANIM_DURATION_NORMAL } from '../common/Constants'
+import { FeedPage } from './FeedPage'
+import { SearchPage } from './SearchPage'
+import { CreatePage } from './CreatePage'
+import { NotificationsPage } from './NotificationsPage'
+import { ProfilePage } from './ProfilePage'
+import { MOCK_NOTIFICATIONS } from '../common/MockData'
+
+interface TabItem { idx: number; title: string; icon: string; badge: number }
+
+@Entry @Component struct Index {
+  @State tab: number = 0
+  @State unread: number = MOCK_NOTIFICATIONS.filter(n => !n.read).length
+  private tabs: TabItem[] = [
+    { idx: 0, title: '发现', icon: '🐕', badge: 0 },
+    { idx: 1, title: '搜索', icon: '🔍', badge: 0 },
+    { idx: 2, title: '发布', icon: '＋', badge: 0 },
+    { idx: 3, title: '动态', icon: '💬', badge: this.unread },
+    { idx: 4, title: '我的', icon: '👤', badge: 0 },
+  ]
+
+  @Builder makeTab(t: TabItem) {
+    Column() {
+      Stack() {
+        Text(t.idx === 2 ? '' : t.icon).fontSize(t.idx === 2 ? 28 : 20)
+        if (t.idx === 2) {
+          Text('＋').fontSize(28).fontColor('#FFFFFF').fontWeight(FontWeight.Bold)
+        }
+        if (t.idx === 3 && this.unread > 0) {
+          Text(this.unread.toString()).fontSize(9).fontColor('#FFFFFF')
+            .backgroundColor('#FF4757').borderRadius(8).padding({ left: 4, right: 4, top: 1, bottom: 1 })
+            .position({ x: 12, y: -4 })
+        }
+      }
+      if (t.idx !== 2) {
+        Text(t.title).fontSize(9).fontColor(this.tab === t.idx ? C_PRIMARY : C_TEXT3)
+          .fontWeight(this.tab === t.idx ? FontWeight.Bold : FontWeight.Normal).margin({ top: 2 })
+      }
+    }
+    .layoutWeight(1).height(54).justifyContent(FlexAlign.Center)
+    .onClick(() => { this.tab = t.idx })
+  }
 
   build() {
-    RelativeContainer() {
-      Text(this.message)
-        .id('HelloWorld')
-        .fontSize($r('app.float.page_text_font_size'))
-        .fontWeight(FontWeight.Bold)
-        .alignRules({
-          center: { anchor: '__container__', align: VerticalAlign.Center },
-          middle: { anchor: '__container__', align: HorizontalAlign.Center }
-        })
-        .onClick(() => {
-          this.message = 'Welcome';
-        })
+    Column() {
+      Tabs({ index: this.tab }) {
+        TabContent() { FeedPage() }
+        TabContent() { SearchPage() }
+        TabContent() { CreatePage({ onCreated: () => { this.tab = 0 } }) }
+        TabContent() { NotificationsPage() }
+        TabContent() { ProfilePage() }
+      }
+      .barHeight(0).width('100%').layoutWeight(1)
+      .onChange((i: number) => { this.tab = i })
+
+      Row() {
+        ForEach(this.tabs, (t: TabItem) => { this.makeTab(t) }, (t: TabItem) => t.idx.toString())
+      }
+      .width('100%').padding({ left: S_SM, right: S_SM, top: 2, bottom: 4 })
+      .backgroundColor(C_CARD).borderWidth({ top: 0.5 }).borderColor(C_BORDER)
     }
-    .height('100%')
-    .width('100%')
+    .width('100%').height('100%').backgroundColor(C_BG)
   }
 }

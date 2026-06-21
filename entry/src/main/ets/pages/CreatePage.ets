@@ -1,0 +1,109 @@
+import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BLUE, C_BORDER,
+  S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, F_SM, F_BODY, F_LG, F_H3,
+  CATEGORIES, TARGET_MODELS, HOT_TAGS } from '../common/Constants'
+import { promptAction } from '@kit.ArkUI'
+
+@Component export struct CreatePage {
+  @State title: string = ''; @State content: string = ''; @State promptText: string = ''; @State category: string = 'prompt'
+  @State targetModel: string = '通用'; @State tags: string[] = []; @State submitting: boolean = false
+  onCreated?: () => void
+
+  submit(): void {
+    if (!this.title.trim()) { promptAction.showToast({ message: '请输入标题', duration: 2000 }); return }
+    if (!this.promptText.trim()) { promptAction.showToast({ message: '请输入Prompt内容', duration: 2000 }); return }
+    this.submitting = true
+    setTimeout(() => { this.submitting = false; promptAction.showToast({ message: '发布成功！🎉', duration: 2000 })
+      this.title = ''; this.content = ''; this.promptText = ''; this.tags = []
+      if (this.onCreated) this.onCreated()
+    }, 1000)
+  }
+
+  toggleTag(tag: string): void {
+    let idx = this.tags.indexOf(tag)
+    if (idx > -1) this.tags.splice(idx, 1); else if (this.tags.length < 5) this.tags.push(tag)
+    this.tags = [...this.tags]
+  }
+
+  build() {
+    Column() {
+      Row() {
+        Text('发布作品').fontSize(F_H3).fontColor(C_TEXT1).fontWeight(FontWeight.Bold).layoutWeight(1)
+        Button(this.submitting ? '发布中...' : '发布').fontSize(F_BODY).fontColor('#FFFFFF')
+          .backgroundColor(C_PRIMARY).borderRadius(20).height(36).padding({ left: S_XL, right: S_XL })
+          .enabled(!this.submitting && this.title.trim().length > 0)
+          .onClick(() => { this.submit() })
+      }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM + 2, bottom: S_SM }).backgroundColor(C_CARD)
+
+      Scroll() {
+        Column() {
+          // Title
+          TextInput({ placeholder: '给你的作品起个吸引人的标题...', text: this.title })
+            .fontColor(C_TEXT1).fontSize(F_LG).fontWeight(FontWeight.Bold).backgroundColor(C_CARD)
+            .borderRadius(R_MD).padding({ left: S_LG, right: S_LG }).height(52).width('100%')
+            .onChange((v: string) => { this.title = v })
+            .margin({ left: S_LG, right: S_LG, top: S_LG })
+
+          // Content description
+          TextArea({ placeholder: '介绍一下你的作品：使用场景、效果、心得...', text: this.content })
+            .fontColor(C_TEXT1).fontSize(F_BODY).backgroundColor(C_CARD).borderRadius(R_MD)
+            .padding({ left: S_LG, right: S_LG, top: S_MD }).height(100).width('100%')
+            .onChange((v: string) => { this.content = v })
+            .margin({ left: S_LG, right: S_LG, top: S_MD })
+
+          // Prompt content
+          Column() {
+            Text('Prompt / Skill 内容 *').fontSize(F_SM).fontColor(C_TEXT2).margin({ bottom: S_SM }).width('100%')
+            TextArea({ placeholder: '粘贴你的prompt或skill原文...', text: this.promptText })
+              .fontColor(C_TEXT1).fontSize(F_BODY).fontFamily('monospace')
+              .backgroundColor('#F8F9FA').borderRadius(R_MD).borderWidth(1).borderColor(C_BORDER)
+              .padding(12).height(160).width('100%')
+              .onChange((v: string) => { this.promptText = v })
+          }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
+
+          // Category
+          Column() {
+            Text('分类').fontSize(F_SM).fontColor(C_TEXT2).margin({ bottom: S_SM }).width('100%')
+            Row() {
+              ForEach(CATEGORIES.slice(1), (c: typeof CATEGORIES[0]) => {
+                Text(c.icon + ' ' + c.name).fontSize(F_SM)
+                  .fontColor(this.category === c.id ? '#FFFFFF' : C_TEXT2)
+                  .padding({ left: S_MD, right: S_MD, top: S_SM, bottom: S_SM }).borderRadius(16).margin({ right: S_SM })
+                  .backgroundColor(this.category === c.id ? C_PRIMARY : C_CARD).borderWidth(1).borderColor(C_BORDER)
+                  .onClick(() => { this.category = c.id })
+              }, (c: typeof CATEGORIES[0]) => c.id)
+            }.flexWrap(FlexWrap.Wrap)
+          }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
+
+          // Target model
+          Column() {
+            Text('适配模型').fontSize(F_SM).fontColor(C_TEXT2).margin({ bottom: S_SM }).width('100%')
+            Row() {
+              ForEach(TARGET_MODELS.slice(0, 8), (m: string) => {
+                Text(m).fontSize(F_SM).fontColor(this.targetModel === m ? '#FFFFFF' : C_TEXT2)
+                  .padding({ left: S_MD, right: S_MD, top: S_SM, bottom: S_SM }).borderRadius(16).margin({ right: S_SM, bottom: S_SM })
+                  .backgroundColor(this.targetModel === m ? C_BLUE : C_CARD).borderWidth(1).borderColor(C_BORDER)
+                  .onClick(() => { this.targetModel = m })
+              })
+            }.flexWrap(FlexWrap.Wrap)
+          }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
+
+          // Tags
+          Column() {
+            Text('标签 (最多5个)').fontSize(F_SM).fontColor(C_TEXT2).margin({ bottom: S_SM }).width('100%')
+            Row() {
+              ForEach(HOT_TAGS.slice(0, 12), (t: typeof HOT_TAGS[0]) => {
+                Text(t.name).fontSize(F_SM)
+                  .fontColor(this.tags.includes(t.name) ? '#FFFFFF' : C_TEXT2)
+                  .padding({ left: S_MD, right: S_MD, top: S_SM, bottom: S_SM }).borderRadius(16).margin({ right: S_SM, bottom: S_SM })
+                  .backgroundColor(this.tags.includes(t.name) ? C_PRIMARY : C_CARD).borderWidth(1).borderColor(C_BORDER)
+                  .onClick(() => { this.toggleTag(t.name) })
+              })
+            }.flexWrap(FlexWrap.Wrap)
+          }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
+
+          Column().height(80)
+        }.width('100%')
+      }.layoutWeight(1).width('100%')
+    }.width('100%').height('100%').backgroundColor(C_BG)
+  }
+}

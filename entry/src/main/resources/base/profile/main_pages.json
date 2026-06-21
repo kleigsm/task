@@ -1,5 +1,11 @@
 {
   "src": [
-    "pages/Index"
+    "pages/Index",
+    "pages/PostDetailPage",
+    "pages/UserPage",
+    "pages/EditProfilePage",
+    "pages/CollectionPage",
+    "pages/SettingsPage",
+    "pages/LoginPage"
   ]
 }
