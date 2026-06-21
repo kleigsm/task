@@ -21,11 +21,16 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
 
   @Builder makeTab(t: TabItem) {
     Column() {
-      Stack() {
-        Text(t.idx === 2 ? '' : t.icon).fontSize(t.idx === 2 ? 28 : 20)
-        if (t.idx === 2) {
-          Text('＋').fontSize(28).fontColor('#FFFFFF').fontWeight(FontWeight.Bold)
+      if (t.idx === 2) {
+        Column() {
+          Text('＋').fontSize(26).fontColor('#FFFFFF').fontWeight(FontWeight.Bold)
         }
+        .width(42).height(42).borderRadius(21).backgroundColor(C_PRIMARY).justifyContent(FlexAlign.Center)
+        .shadow({ radius: 6, color: C_PRIMARY + '60', offsetY: 2 })
+      } else {
+        Text(t.icon).fontSize(20)
+      }
+      Stack() {
         if (t.idx === 3 && this.unread > 0) {
           Text(this.unread.toString()).fontSize(9).fontColor('#FFFFFF')
             .backgroundColor('#FF4757').borderRadius(8).padding({ left: 4, right: 4, top: 1, bottom: 1 })
