@@ -5,12 +5,27 @@ import { CreatePage } from './CreatePage'
 import { NotificationsPage } from './NotificationsPage'
 import { ProfilePage } from './ProfilePage'
 import { MOCK_NOTIFICATIONS } from '../common/MockData'
+import { UserManager } from '../common/UserManager'
+import router from '@ohos.router'
 
 interface TabItem { idx: number; title: string; icon: string; badge: number }
 
 @Entry @Component struct Index {
   @State tab: number = 0
   @State unread: number = MOCK_NOTIFICATIONS.filter(n => !n.read).length
+  private userMgr: UserManager = UserManager.getInstance()
+
+  aboutToAppear(): void {
+    // Init user manager and check login
+    let ctx = this.getUIContext().getHostContext()
+    if (ctx) {
+      this.userMgr.init(ctx).then(() => {
+        if (!this.userMgr.isLoggedIn) {
+          setTimeout(() => { router.pushUrl({ url: 'pages/LoginPage' }) }, 300)
+        }
+      })
+    }
+  }
   private tabs: TabItem[] = [
     { idx: 0, title: '发现', icon: '🐕', badge: 0 },
     { idx: 1, title: '搜索', icon: '🔍', badge: 0 },

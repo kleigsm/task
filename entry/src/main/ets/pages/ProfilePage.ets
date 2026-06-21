@@ -1,12 +1,13 @@
 import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BORDER,
   S_XS, S_SM, S_MD, S_LG, S_XL, S_2XL, R_LG, F_CAPT, F_SM, F_BODY, F_LG, F_H3 } from '../common/Constants'
 import { Post } from '../common/Models'
-import { CURRENT_USER, MOCK_POSTS } from '../common/MockData'
+import { MOCK_POSTS } from '../common/MockData'
+import { UserManager } from '../common/UserManager'
 import router from '@ohos.router'
 
 @Component export struct ProfilePage {
   @State tab: number = 0
-  private user = CURRENT_USER
+  private userMgr: UserManager = UserManager.getInstance()
   private myPosts: Post[] = MOCK_POSTS.filter((p: Post) => p.isLiked)
   private collected: Post[] = MOCK_POSTS.filter((p: Post) => p.isCollected)
 
@@ -16,20 +17,20 @@ import router from '@ohos.router'
         Row() {
           Circle({ width: 64, height: 64 }).fill('#E3F2FD').margin({ right: S_LG })
           Column() {
-            Text(this.user.displayName).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
-            Text('@' + this.user.username).fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
-            Text('Lv.' + this.user.level).fontSize(F_CAPT).fontColor(C_PRIMARY).fontWeight(FontWeight.Bold)
+            Text(this.userMgr.getCurrentUser().displayName).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
+            Text('@' + this.userMgr.getCurrentUser().username).fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
+            Text('Lv.' + this.userMgr.getCurrentUser().level).fontSize(F_CAPT).fontColor(C_PRIMARY).fontWeight(FontWeight.Bold)
               .padding({ left: S_SM, right: S_SM, top: 2, bottom: 2 }).backgroundColor('#FFF3E0').borderRadius(8).margin({ top: 4 })
           }.layoutWeight(1).alignItems(HorizontalAlign.Start)
           Text('编辑').fontSize(F_SM).fontColor(C_PRIMARY).padding({ left: S_LG, right: S_LG, top: S_SM, bottom: S_SM })
             .borderRadius(16).borderWidth(1).borderColor(C_PRIMARY)
             .onClick(() => { router.pushUrl({ url: 'pages/EditProfilePage' }) })
         }.width('100%')
-        Text(this.user.bio).fontSize(F_BODY).fontColor(C_TEXT2).margin({ top: S_MD }).width('100%')
+        Text(this.userMgr.getCurrentUser().bio).fontSize(F_BODY).fontColor(C_TEXT2).margin({ top: S_MD }).width('100%')
         Row() {
-          Column() { Text(this.user.followers.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('粉丝').fontSize(F_CAPT).fontColor(C_TEXT3) }
-          Column() { Text(this.user.following.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
-          Column() { Text(this.user.likesReceived.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('获赞').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
+          Column() { Text(this.userMgr.getCurrentUser().followers.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('粉丝').fontSize(F_CAPT).fontColor(C_TEXT3) }
+          Column() { Text(this.userMgr.getCurrentUser().following.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
+          Column() { Text(this.userMgr.getCurrentUser().likesReceived.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('获赞').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
         }.width('100%').margin({ top: S_MD })
       }.width('100%').padding(S_LG).backgroundColor(C_CARD)
 

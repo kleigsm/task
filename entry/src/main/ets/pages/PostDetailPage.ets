@@ -1,7 +1,8 @@
 import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_RED, C_COLLECT, C_BLUE, C_BORDER, C_GLASS,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, F_CAPT, F_SM, F_BODY, F_LG, F_H2, TARGET_MODELS } from '../common/Constants'
 import { Post, Comment, User } from '../common/Models'
-import { MOCK_POSTS, MOCK_USERS, MOCK_COMMENTS } from '../common/MockData'
+import { MOCK_POSTS, MOCK_COMMENTS } from '../common/MockData'
+import { UserManager } from '../common/UserManager'
 import router from '@ohos.router'
 import { pasteboard } from '@kit.BasicServicesKit'
 import { promptAction } from '@kit.ArkUI'
@@ -50,7 +51,7 @@ import { promptAction } from '@kit.ArkUI'
   addComment(): void {
     if (!this.commentText.trim()) return
     let c = new Comment()
-    c.id = 'c' + Date.now(); c.postId = this.postId; c.user = MOCK_USERS[0]; c.content = this.commentText
+    c.id = 'c' + Date.now(); c.postId = this.postId; c.user = UserManager.getInstance().getCurrentUser(); c.content = this.commentText
     c.likes = 0; c.createdAt = '刚刚'; c.replyTo = ''
     this.comments = [c, ...this.comments]; this.commentText = ''; this.showCommentInput = false
   }

@@ -1,6 +1,7 @@
 import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BORDER,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_LG, F_SM, F_BODY, F_LG, APP_NAME, APP_VERSION } from '../common/Constants'
 import router from '@ohos.router'
+import { UserManager } from '../common/UserManager'
 
 @Entry @Component struct SettingsPage {
   @State isDark: boolean = false
@@ -37,7 +38,10 @@ import router from '@ohos.router'
 
       Button('退出登录').fontSize(F_BODY).fontColor(C_PRIMARY).backgroundColor(C_CARD).borderRadius(22)
         .borderWidth(1).borderColor(C_PRIMARY).height(44).width('80%').margin({ top: S_LG })
-        .onClick(() => { router.pushUrl({ url: 'pages/LoginPage' }) })
+        .onClick(() => {
+          let mgr = UserManager.getInstance()
+          mgr.logout().then(() => { router.pushUrl({ url: 'pages/LoginPage' }) })
+        })
     }.width('100%').height('100%').backgroundColor(C_BG)
   }
 }
