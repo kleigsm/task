@@ -45,9 +45,36 @@ import router from '@ohos.router'
 
         Row() {
           Column() { Text(this.um.followerCount.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('粉丝').fontSize(F_CAPT).fontColor(C_TEXT3) }
+            .onClick(() => { this.showFollowerList = !this.showFollowerList; this.showFollowList = false })
           Column() { Text(this.um.followingCount.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
+            .onClick(() => { this.showFollowList = !this.showFollowList; this.showFollowerList = false })
           Column() { Text(this.um.getCurrentUser().likesReceived.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('获赞').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
         }.width('100%').margin({ top: S_MD })
+
+        if (this.showFollowList) {
+          Column() {
+            Text('关注的人').fontSize(F_SM).fontColor(C_TEXT3).margin({ bottom: S_SM }).width('100%')
+            ForEach(MOCK_USERS, (u2: User) => {
+              Row() {
+                Text(u2.avatar || '👤').fontSize(22).margin({ right: S_SM })
+                Column() { Text(u2.displayName).fontSize(F_BODY).fontColor(C_TEXT1); Text('Lv.' + u2.level).fontSize(F_CAPT).fontColor(C_TEXT3) }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+                Image($r('sys.symbol.chevron_right')).width(14).height(14).fillColor(C_TEXT3)
+              }.width('100%').padding({ top: S_SM, bottom: S_SM })
+              .onClick(() => { router.pushUrl({ url: 'pages/UserPage', params: { userId: u2.id } }) })
+            }, (u2: User) => u2.id)
+          }.width('100%').margin({ top: S_MD }).padding(S_MD).backgroundColor(C_BG).borderRadius(R_LG)
+        }
+        if (this.showFollowerList) {
+          Column() {
+            Text('粉丝').fontSize(F_SM).fontColor(C_TEXT3).margin({ bottom: S_SM }).width('100%')
+            ForEach(MOCK_USERS, (u2: User) => {
+              Row() {
+                Text(u2.avatar || '👤').fontSize(22).margin({ right: S_SM }); Text(u2.displayName).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1)
+                Image($r('sys.symbol.chevron_right')).width(14).height(14).fillColor(C_TEXT3)
+              }.width('100%').padding({ top: S_SM, bottom: S_SM })
+            }, (u2: User) => u2.id)
+          }.width('100%').margin({ top: S_MD }).padding(S_MD).backgroundColor(C_BG).borderRadius(R_LG)
+        }
       }.width('100%').padding(S_LG).backgroundColor(C_CARD)
 
       Row() {
