@@ -73,7 +73,7 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
         TabContent() { ProfilePage() }
       }
       .barHeight(0).width('100%').layoutWeight(1)
-      .onChange((i: number) => { this.tab = i })
+      .onChange((i: number) => { this.tab = i; if (i === 4) AppStorage.setOrCreate('tabRefresh', Date.now()) })
 
       Row() {
         ForEach(this.tabs, (t: TabItem) => { this.makeTab(t) }, (t: TabItem) => t.idx.toString())

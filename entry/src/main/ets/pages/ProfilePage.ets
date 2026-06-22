@@ -15,11 +15,10 @@ import { promptAction } from '@kit.ArkUI'
   @State myPostList: Post[] = []
   @State likedList: Post[] = []
   @State collectedList: Post[] = []
-  @StorageLink('profileVersion') _pv: number = 0
-  private _lastPv: number = -1
+  @StorageLink('tabRefresh') @Watch('refresh') _tab: number = 0
   private um: UserManager = UserManager.getInstance()
 
-  aboutToAppear(): void { this.um.onProfilePage = this; this._lastPv = -1; this.refresh() }
+  aboutToAppear(): void { this.um.onProfilePage = this; this.refresh() }
 
   refresh(): void {
     let u = this.um.getCurrentUser()
@@ -34,7 +33,6 @@ import { promptAction } from '@kit.ArkUI'
 
   build() {
     Column() {
-      if (this._pv !== this._lastPv) { this._lastPv = this._pv; this.refresh() }
       Column() {
         Row() {
           Text(this.av).fontSize(48)
