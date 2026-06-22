@@ -97,11 +97,11 @@ export class UserManager {
   private userLikes: Map<string, number> = new Map()
 
   get followingCount(): number {
-    let base = this.currentUser?.following || MOCK_USERS[0].following
+    let base = this.currentUser?.following || 0
     return this.followedIds.size + base
   }
   get followerCount(): number {
-    let base = this.currentUser?.followers || MOCK_USERS[0].followers
+    let base = this.currentUser?.followers || 0
     return this.followerIds.size + base
   }
 
