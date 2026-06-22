@@ -55,7 +55,7 @@ import { promptAction } from '@kit.ArkUI'
         if (this.showFollowList) {
           Column() {
             Text('关注的人').fontSize(F_SM).fontColor(C_TEXT3).margin({ bottom: S_SM }).width('100%')
-            ForEach(MOCK_USERS, (u2: User) => {
+            ForEach(MOCK_USERS.filter((u2: User) => this.um.isUserFollowed(u2.id)), (u2: User) => {
               Row() {
                 Text(u2.avatar || '👤').fontSize(22).margin({ right: S_SM })
                 Column() { Text(u2.displayName).fontSize(F_BODY).fontColor(C_TEXT1); Text('Lv.' + u2.level).fontSize(F_CAPT).fontColor(C_TEXT3) }.layoutWeight(1).alignItems(HorizontalAlign.Start)
