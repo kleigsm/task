@@ -230,13 +230,14 @@
       "displayName": "Prompt大师",
       "avatar": "",
       "bio": "分享优质prompt",
-      "followers": 12801,
+      "followers": 12802,
       "following": 89,
       "postCount": 5,
       "level": 9,
       "likesReceived": 52000,
       "followerIds": [
-        "test"
+        "test",
+        "u19084716"
       ]
     },
     {
@@ -245,12 +246,14 @@
       "displayName": "AI编程侠",
       "avatar": "",
       "bio": "VibeCoding先行者",
-      "followers": 8900,
+      "followers": 8901,
       "following": 234,
       "postCount": 3,
       "level": 8,
       "likesReceived": 31000,
-      "followerIds": []
+      "followerIds": [
+        "u19084716"
+      ]
     },
     {
       "id": "u3",
@@ -271,6 +274,18 @@
       "id": "u15715929",
       "username": "user_157159",
       "displayName": "吃绿豆方糕",
+      "avatar": "🐕",
+      "bio": "VBDog社区成员",
+      "followers": 0,
+      "following": 0,
+      "postCount": 0,
+      "level": 1,
+      "likesReceived": 0
+    },
+    {
+      "id": "u19084716",
+      "username": "user_190847",
+      "displayName": "吃草莓方糕",
       "avatar": "🐕",
       "bio": "VBDog社区成员",
       "followers": 0,

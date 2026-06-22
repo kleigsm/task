@@ -41,10 +41,6 @@ export class UserManager {
     if (sl) { try { this.likedPostIds = new Set(JSON.parse(sl) as string[]) } catch (e) {} }
     let sc = await this.dataPrefs!.get(this.k(uid, 'collected'), '') as string
     if (sc) { try { this.collectedPostIds = new Set(JSON.parse(sc) as string[]) } catch (e) {} }
-    // Seed demo for new users
-    if (this.likedPostIds.size === 0) { this.likedPostIds.add('p1'); this.likedPostIds.add('p3') }
-    if (this.collectedPostIds.size === 0) { this.collectedPostIds.add('p2'); this.collectedPostIds.add('p4') }
-
     let u = MOCK_USERS.find((x: User) => x.id === uid)
     if (!u && phone) {
       u = new User()
