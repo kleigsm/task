@@ -39,9 +39,7 @@ import { promptAction } from '@kit.ArkUI'
         if (type === 'post:comment_result' && data['comment']) {
           this.comments = [data['comment'] as Comment, ...this.comments]
         }
-        if (type === 'user:follow_result' && data['isFollowing'] !== undefined) {
-          this.isFollowingAuthor = data['isFollowing'] as boolean
-        }
+        if (type === 'user:follow_result') { /* state updated in UserManager */ }
       })
       if (api.isConnected()) {
         api.fetchPost(this.postId)
@@ -113,13 +111,12 @@ import { promptAction } from '@kit.ArkUI'
             }.margin({ left: S_MD }).alignItems(HorizontalAlign.Start)
             .onClick(() => { router.pushUrl({ url: 'pages/UserPage', params: { userId: this.post.user.id } }) })
             Blank()
-            let f = UserManager.getInstance().isUserFollowed(this.post.user.id)
-            Button(f ? '已关注' : '+ 关注').fontSize(F_SM)
-              .fontColor(f ? C_TEXT2 : '#FFFFFF')
-              .backgroundColor(f ? C_BG : C_PRIMARY).borderRadius(16).height(30)
+            Button(UserManager.getInstance().isUserFollowed(this.post.user.id) ? '已关注' : '+ 关注').fontSize(F_SM)
+              .fontColor(UserManager.getInstance().isUserFollowed(this.post.user.id) ? C_TEXT2 : '#FFFFFF')
+              .backgroundColor(UserManager.getInstance().isUserFollowed(this.post.user.id) ? C_BG : C_PRIMARY).borderRadius(16).height(30)
               .onClick(() => {
                 let um = UserManager.getInstance()
-                if (f) { um.unfollowUser(this.post.user.id) }
+                if (um.isUserFollowed(this.post.user.id)) { um.unfollowUser(this.post.user.id) }
                 else { um.followUser(this.post.user.id) }
                 let myId = um.getCurrentUser().id
                 if (api.isConnected()) { api.toggleFollow(this.post.user.id, myId) }

@@ -22,8 +22,7 @@ import { promptAction } from '@kit.ArkUI'
     this.userPosts = MOCK_POSTS.filter((p: Post) => p.user.id === uid)
 
     api.onMessage((type: string, data: Record<string, Object>) => {
-      if (type === 'user:follow_result' && data['isFollowing'] !== undefined) {
-        this.isFollowing = data['isFollowing'] as boolean
+      if (type === 'user:follow_result' && data['followers'] !== undefined) {
         this.currentUser.followers = data['followers'] as number
       }
       if (type === 'msg:sent') { promptAction.showToast({ message: '消息已发送', duration: 1500 }) }
@@ -63,10 +62,9 @@ import { promptAction } from '@kit.ArkUI'
           Column() { Text(this.currentUser.following.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
         }.width('100%').margin({ top: S_MD })
         Row() {
-          let f2 = UserManager.getInstance().isUserFollowed(this.currentUser.id)
-          Button(f2 ? '已关注' : '+ 关注').fontSize(F_BODY)
-            .fontColor(f2 ? C_TEXT2 : '#FFFFFF')
-            .backgroundColor(f2 ? C_BG : C_PRIMARY).borderRadius(20).height(36).layoutWeight(1)
+          Button(UserManager.getInstance().isUserFollowed(this.currentUser.id) ? '已关注' : '+ 关注').fontSize(F_BODY)
+            .fontColor(UserManager.getInstance().isUserFollowed(this.currentUser.id) ? C_TEXT2 : '#FFFFFF')
+            .backgroundColor(UserManager.getInstance().isUserFollowed(this.currentUser.id) ? C_BG : C_PRIMARY).borderRadius(20).height(36).layoutWeight(1)
             .onClick(() => { this.toggleFollow() })
           Button('私信').fontSize(F_BODY).fontColor(C_PRIMARY).backgroundColor(C_CARD)
             .borderRadius(20).height(36).layoutWeight(1).margin({ left: S_MD })
