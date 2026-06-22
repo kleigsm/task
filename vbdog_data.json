@@ -329,6 +329,24 @@
       "postId": "p1782107709600",
       "read": false,
       "createdAt": "刚刚",
+      "id": "n1782118347741"
+    },
+    {
+      "type": "like",
+      "fromUserId": "u19084716",
+      "toUserId": "u1",
+      "postId": "p1",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782118328044"
+    },
+    {
+      "type": "like",
+      "fromUserId": "u19084716",
+      "toUserId": "u15715929",
+      "postId": "p1782107709600",
+      "read": false,
+      "createdAt": "刚刚",
       "id": "n1782118051616"
     },
     {
