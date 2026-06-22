@@ -8,37 +8,31 @@ import { promptAction } from '@kit.ArkUI'
 
 @Component export struct ProfilePage {
   @State tab: number = 0
-  @State showFollowList: boolean = false
-  @State showFollowerList: boolean = false
   @State nick: string = ''; @State bio: string = ''; @State av: string = '🐕'
   @State uname: string = ''; @State lv: number = 1
   @State fol: number = 0; @State fow: number = 0; @State lks: number = 0
-  @StorageLink('profileVersion') @Watch('onProfileChanged') _ver: number = 0
-  private um: UserManager = UserManager.getInstance()
-
-  onProfileChanged(): void { this.refresh() }
+  @State showFollowList: boolean = false; @State showFollowerList: boolean = false
   private myPosts: Post[] = MOCK_POSTS.filter((p: Post) => p.isLiked)
   private collected: Post[] = MOCK_POSTS.filter((p: Post) => p.isCollected)
 
-  aboutToAppear(): void { this.refresh() }
+  aboutToAppear(): void { UserManager.getInstance().onProfilePage = this; this.refresh() }
 
   refresh(): void {
-    let u = this.um.getCurrentUser(); if (!u) return
-    this.nick = u.displayName || ''; this.bio = u.bio || ''; this.av = u.avatar || '🐕'
-    this.uname = u.username || ''; this.lv = u.level || 1
-    this.fol = this.um.followerCount; this.fow = this.um.followingCount; this.lks = u.likesReceived || 0
+    let um = UserManager.getInstance(); let u = um.getCurrentUser()
+    this.nick = u.displayName; this.bio = u.bio; this.av = u.avatar || '🐕'
+    this.uname = u.username; this.lv = u.level
+    this.fol = um.followerCount; this.fow = um.followingCount; this.lks = um.getLikeCount(u.id)
   }
 
   build() {
     Column() {
-      Text((this._ver).toString()).fontSize(0).width(0).height(0)
       Column() {
         Row() {
-          Text(this.um.getCurrentUser().avatar || '🐕').fontSize(48)
+          Text(this.av).fontSize(48)
           Column() {
-            Text(this.um.getCurrentUser().displayName).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
-            Text('@' + this.um.getCurrentUser().username).fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
-            Text('Lv.' + this.um.getCurrentUser().level).fontSize(F_CAPT).fontColor(C_PRIMARY).fontWeight(FontWeight.Bold)
+            Text(this.nick).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
+            Text('@' + this.uname).fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
+            Text('Lv.' + this.lv).fontSize(F_CAPT).fontColor(C_PRIMARY).fontWeight(FontWeight.Bold)
               .padding({ left: S_SM, right: S_SM, top: 2, bottom: 2 }).backgroundColor('#FFF3E0').borderRadius(8).margin({ top: 4 })
           }.layoutWeight(1).alignItems(HorizontalAlign.Start).margin({ left: S_LG })
           Text('编辑').fontSize(F_SM).fontColor(C_PRIMARY).padding({ left: S_LG, right: S_LG, top: S_SM, bottom: S_SM })
@@ -48,25 +42,22 @@ import { promptAction } from '@kit.ArkUI'
         Text(this.bio).fontSize(F_BODY).fontColor(C_TEXT2).margin({ top: S_MD }).width('100%')
 
         Row() {
-          Column() { Text(this.um.followerCount.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('粉丝').fontSize(F_CAPT).fontColor(C_TEXT3) }
+          Column() { Text(this.fol.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('粉丝').fontSize(F_CAPT).fontColor(C_TEXT3) }
             .onClick(() => { this.showFollowerList = !this.showFollowerList; this.showFollowList = false })
-          Column() { Text(this.um.followingCount.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
+          Column() { Text(this.fow.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
             .onClick(() => { this.showFollowList = !this.showFollowList; this.showFollowerList = false })
-          Column() { Text(this.um.getLikeCount(this.um.getCurrentUser().id).toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('获赞').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
+          Column() { Text(this.lks.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('获赞').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
         }.width('100%').margin({ top: S_MD })
 
         if (this.showFollowList) {
           Column() {
             Text('关注的人').fontSize(F_SM).fontColor(C_TEXT3).margin({ bottom: S_SM }).width('100%')
-            ForEach(MOCK_USERS.filter((u2: User) => this.um.isUserFollowed(u2.id)), (u2: User) => {
+            ForEach(MOCK_USERS.filter((u2: User) => UserManager.getInstance().isUserFollowed(u2.id)), (u2: User) => {
               Row() {
                 Text(u2.avatar || '👤').fontSize(22).margin({ right: S_SM })
                 Column() { Text(u2.displayName).fontSize(F_BODY).fontColor(C_TEXT1); Text('Lv.' + u2.level).fontSize(F_CAPT).fontColor(C_TEXT3) }.layoutWeight(1).alignItems(HorizontalAlign.Start)
                 Button('取关').fontSize(12).fontColor('#FFFFFF').backgroundColor('#FF4757').borderRadius(14).height(30).padding({ left: S_MD, right: S_MD })
-                  .onClick(() => {
-                    this.um.unfollowUser(u2.id)
-                    promptAction.showToast({ message: '已取消关注', duration: 1500 })
-                  })
+                  .onClick(() => { UserManager.getInstance().unfollowUser(u2.id); this.refresh(); promptAction.showToast({ message: '已取关', duration: 1000 }) })
               }.width('100%').padding({ top: S_SM, bottom: S_SM })
             }, (u2: User) => u2.id)
           }.width('100%').margin({ top: S_MD }).padding(S_MD).backgroundColor(C_BG).borderRadius(R_LG)
@@ -75,10 +66,7 @@ import { promptAction } from '@kit.ArkUI'
           Column() {
             Text('粉丝').fontSize(F_SM).fontColor(C_TEXT3).margin({ bottom: S_SM }).width('100%')
             ForEach(MOCK_USERS, (u2: User) => {
-              Row() {
-                Text(u2.avatar || '👤').fontSize(22).margin({ right: S_SM }); Text(u2.displayName).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1)
-                Image($r('sys.symbol.chevron_right')).width(14).height(14).fillColor(C_TEXT3)
-              }.width('100%').padding({ top: S_SM, bottom: S_SM })
+              Row() { Text(u2.avatar || '👤').fontSize(22).margin({ right: S_SM }); Text(u2.displayName).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1); Image($r('sys.symbol.chevron_right')).width(14).height(14).fillColor(C_TEXT3) }.width('100%').padding({ top: S_SM, bottom: S_SM })
             }, (u2: User) => u2.id)
           }.width('100%').margin({ top: S_MD }).padding(S_MD).backgroundColor(C_BG).borderRadius(R_LG)
         }

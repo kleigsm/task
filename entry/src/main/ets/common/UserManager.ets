@@ -15,6 +15,8 @@ export class UserManager {
   currentUser: User | null = null
   isLoggedIn: boolean = false
 
+  onProfilePage: object | null = null
+
   static getInstance(): UserManager {
     if (!UserManager.instance) UserManager.instance = new UserManager()
     return UserManager.instance
@@ -58,7 +60,9 @@ export class UserManager {
       await this.dataPrefs.put(KEY_AVATAR, avatar)
       await this.dataPrefs.flush()
     }
-    this.bumpProfile()
+    if (this.onProfilePage && typeof (this.onProfilePage as Record<string, Function>)['refresh'] === 'function') {
+      (this.onProfilePage as Record<string, Function>)['refresh']()
+    }
   }
 
   async login(phone: string, nickname: string): Promise<void> {
@@ -121,7 +125,17 @@ export class UserManager {
     return this.currentUser || MOCK_USERS[0]
   }
 
-  followUser(uid: string): void { this.followedIds.add(uid); this.bumpProfile() }
-  unfollowUser(uid: string): void { this.followedIds.delete(uid); this.bumpProfile() }
+  followUser(uid: string): void {
+    this.followedIds.add(uid)
+    if (this.onProfilePage && typeof (this.onProfilePage as Record<string, Function>)['refresh'] === 'function') {
+      (this.onProfilePage as Record<string, Function>)['refresh']()
+    }
+  }
+  unfollowUser(uid: string): void {
+    this.followedIds.delete(uid)
+    if (this.onProfilePage && typeof (this.onProfilePage as Record<string, Function>)['refresh'] === 'function') {
+      (this.onProfilePage as Record<string, Function>)['refresh']()
+    }
+  }
   isUserFollowed(uid: string): boolean { return this.followedIds.has(uid) }
 }
