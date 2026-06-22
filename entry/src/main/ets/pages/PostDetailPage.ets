@@ -110,6 +110,10 @@ import { promptAction } from '@kit.ArkUI'
             .onClick(() => { router.pushUrl({ url: 'pages/UserPage', params: { userId: this.post.user.id } }) })
             Blank()
             Button('+ 关注').fontSize(F_SM).fontColor('#FFFFFF').backgroundColor(C_PRIMARY).borderRadius(16).height(30)
+              .onClick(() => {
+                let myId = UserManager.getInstance().getCurrentUser().id
+                if (api.isConnected()) api.toggleFollow(this.post.user.id, myId)
+              })
           }.width('100%').padding(S_LG).backgroundColor(C_CARD)
 
           // Title

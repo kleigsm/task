@@ -1,7 +1,7 @@
 import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BORDER,
   S_XS, S_SM, S_MD, S_LG, S_XL, S_2XL, R_LG, F_CAPT, F_SM, F_BODY, F_LG, F_H3 } from '../common/Constants'
-import { Post } from '../common/Models'
-import { MOCK_POSTS } from '../common/MockData'
+import { Post, User } from '../common/Models'
+import { MOCK_POSTS, MOCK_USERS } from '../common/MockData'
 import { UserManager } from '../common/UserManager'
 import router from '@ohos.router'
 
@@ -34,7 +34,7 @@ import router from '@ohos.router'
     Column() {
       Column() {
         Row() {
-          Circle({ width: 64, height: 64 }).fill('#E3F2FD').margin({ right: S_LG })
+          Text(this.avatar).fontSize(48).margin({ right: S_LG })
           Column() {
             Text(this.displayName).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
             Text('@' + this.username).fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
@@ -54,7 +54,7 @@ import router from '@ohos.router'
       }.width('100%').padding(S_LG).backgroundColor(C_CARD)
 
       Row() {
-        ForEach(['我的发布', '我的收藏', '草稿箱'], (t: string, i: number) => {
+        ForEach(['我的发布', '我的收藏', '我关注的'], (t: string, i: number) => {
           Text(t).fontSize(F_BODY).fontColor(this.tab === i ? C_PRIMARY : C_TEXT2)
             .fontWeight(this.tab === i ? FontWeight.Bold : FontWeight.Normal)
             .layoutWeight(1).textAlign(TextAlign.Center).padding({ top: S_MD, bottom: S_MD })
@@ -92,11 +92,20 @@ import router from '@ohos.router'
           }, (p: Post) => p.id)
         }.layoutWeight(1).width('100%')
       } else {
-        Column() {
-          Text('📝').fontSize(48)
-          Text('暂无草稿').fontSize(F_BODY).fontColor(C_TEXT3)
-          Text('发布时可保存草稿').fontSize(F_CAPT).fontColor(C_TEXT2).margin({ top: 4 })
-        }.width('100%').layoutWeight(1).justifyContent(FlexAlign.Center)
+        List() {
+          ForEach(MOCK_USERS.filter((u: User) => u.id !== this.userMgr.getCurrentUser().id), (u: User) => {
+            ListItem() {
+              Row() {
+                Text(u.avatar || '👤').fontSize(28).margin({ right: S_MD })
+                Column() {
+                  Text(u.displayName).fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
+                  Text('@' + u.username + ' · Lv.' + u.level).fontSize(F_CAPT).fontColor(C_TEXT3)
+                }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+              }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD })
+              .onClick(() => { router.pushUrl({ url: 'pages/UserPage', params: { userId: u.id } }) })
+            }
+          }, (u: User) => u.id)
+        }.layoutWeight(1).width('100%')
       }
 
       Row() {

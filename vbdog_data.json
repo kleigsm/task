@@ -168,11 +168,14 @@
       "displayName": "AI编程侠",
       "avatar": "",
       "bio": "VibeCoding先行者",
-      "followers": 8900,
+      "followers": 8901,
       "following": 234,
       "postCount": 3,
       "level": 8,
-      "likesReceived": 31000
+      "likesReceived": 31000,
+      "followerIds": [
+        "u15715929"
+      ]
     },
     {
       "id": "u3",
@@ -217,6 +220,32 @@
       "postId": "p1",
       "read": false,
       "createdAt": "15分钟前"
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg1782095309580",
+      "fromUserId": "u15715929",
+      "toUserId": "u1",
+      "content": "Hi Prompt大师！对你的作品很感兴趣，想交流一下～",
+      "read": false,
+      "createdAt": "2026-06-22T02:28:29.580Z"
+    },
+    {
+      "id": "msg1782095310350",
+      "fromUserId": "u15715929",
+      "toUserId": "u1",
+      "content": "Hi Prompt大师！对你的作品很感兴趣，想交流一下～",
+      "read": false,
+      "createdAt": "2026-06-22T02:28:30.350Z"
+    },
+    {
+      "id": "msg1782095310509",
+      "fromUserId": "u15715929",
+      "toUserId": "u1",
+      "content": "Hi Prompt大师！对你的作品很感兴趣，想交流一下～",
+      "read": false,
+      "createdAt": "2026-06-22T02:28:30.509Z"
     }
   ]
 }
