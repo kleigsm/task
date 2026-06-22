@@ -12,8 +12,16 @@ import { promptAction } from '@kit.ArkUI'
   @State uname: string = ''; @State lv: number = 1
   @State fol: number = 0; @State fow: number = 0; @State lks: number = 0
   @State showFollowList: boolean = false; @State showFollowerList: boolean = false
-  private myPosts: Post[] = MOCK_POSTS.filter((p: Post) => p.isLiked)
-  private collected: Post[] = MOCK_POSTS.filter((p: Post) => p.isCollected)
+  private get myPosts(): Post[] {
+    let uid = this.um.getCurrentUser().id
+    return MOCK_POSTS.filter((p: Post) => p.user.id === uid)
+  }
+  private get likedPosts(): Post[] {
+    return MOCK_POSTS.filter((p: Post) => p.isLiked)
+  }
+  private get collectedPosts(): Post[] {
+    return MOCK_POSTS.filter((p: Post) => p.isCollected)
+  }
 
   aboutToAppear(): void { UserManager.getInstance().onProfilePage = this; this.refresh() }
 
@@ -73,7 +81,7 @@ import { promptAction } from '@kit.ArkUI'
       }.width('100%').padding(S_LG).backgroundColor(C_CARD)
 
       Row() {
-        ForEach(['我的发布', '我的收藏'], (t: string, i: number) => {
+        ForEach(['我的发布', '我的喜欢', '我的收藏'], (t: string, i: number) => {
           Text(t).fontSize(F_BODY).fontColor(this.tab === i ? C_PRIMARY : C_TEXT2)
             .fontWeight(this.tab === i ? FontWeight.Bold : FontWeight.Normal)
             .layoutWeight(1).textAlign(TextAlign.Center).padding({ top: S_MD, bottom: S_MD })
@@ -84,11 +92,16 @@ import { promptAction } from '@kit.ArkUI'
 
       if (this.tab === 0) {
         List() { ForEach(this.myPosts, (p: Post) => {
-            ListItem() { Row() { Column() { Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).maxLines(1).width('100%'); Text(p.likes + '赞 · ' + p.collects + '收藏').fontSize(F_CAPT).fontColor(C_TEXT3).margin({ top: 2 }) }.layoutWeight(1).alignItems(HorizontalAlign.Start); Text('❤️').fontSize(20) }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD }).onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) }) }
+            ListItem() { Row() { Column() { Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).maxLines(1).width('100%'); Text(p.likes + '赞 · ' + p.collects + '收藏').fontSize(F_CAPT).fontColor(C_TEXT3).margin({ top: 2 }) }.layoutWeight(1).alignItems(HorizontalAlign.Start); Text(p.isLiked ? '❤️' : '🤍').fontSize(20) }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD }).onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) }) }
+          }, (p: Post) => p.id)
+        }.layoutWeight(1).width('100%')
+      } else if (this.tab === 1) {
+        List() { ForEach(this.likedPosts, (p: Post) => {
+            ListItem() { Row() { Text('❤️').fontSize(16).margin({ right: S_MD }); Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1).maxLines(1); Text(p.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3) }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD }).onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) }) }
           }, (p: Post) => p.id)
         }.layoutWeight(1).width('100%')
       } else {
-        List() { ForEach(this.collected, (p: Post) => {
+        List() { ForEach(this.collectedPosts, (p: Post) => {
             ListItem() { Row() { Text('⭐').fontSize(16).margin({ right: S_MD }); Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1).maxLines(1); Text(p.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3) }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD }).onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) }) }
           }, (p: Post) => p.id)
         }.layoutWeight(1).width('100%')

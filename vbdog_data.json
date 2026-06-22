@@ -2,6 +2,24 @@
   "posts": [
     {
       "userId": "u15715929",
+      "title": "123456",
+      "content": "123456",
+      "promptText": "123456",
+      "category": "prompt",
+      "tags": [
+        "Claude"
+      ],
+      "targetModel": "通用",
+      "images": [],
+      "id": "p1782108706002",
+      "createdAt": "2026-06-22",
+      "likes": 0,
+      "likedBy": [],
+      "collects": 0,
+      "collectedBy": []
+    },
+    {
+      "userId": "u15715929",
       "title": "大黄狗",
       "content": "123456789",
       "promptText": "123456789",
@@ -39,10 +57,8 @@
       "likedBy": [
         "u15715929"
       ],
-      "collects": 2891,
-      "collectedBy": [
-        "u15715929"
-      ],
+      "collects": 2890,
+      "collectedBy": [],
       "createdAt": "2026-06-20",
       "comments": [
         {
@@ -136,8 +152,10 @@
         "ChatGPT"
       ],
       "targetModel": "GPT-4o",
-      "likes": 4500,
-      "likedBy": [],
+      "likes": 4501,
+      "likedBy": [
+        "u15715929"
+      ],
       "collects": 3800,
       "collectedBy": [],
       "createdAt": "2026-06-15"
@@ -254,6 +272,15 @@
     }
   ],
   "notifications": [
+    {
+      "type": "like",
+      "fromUserId": "u15715929",
+      "toUserId": "u1",
+      "postId": "p5",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782108746376"
+    },
     {
       "type": "like",
       "fromUserId": "u15715929",

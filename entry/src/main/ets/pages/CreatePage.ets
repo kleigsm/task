@@ -31,6 +31,9 @@ import { UserManager } from '../common/UserManager'
     if (um.onFeedPage && typeof (um.onFeedPage as Record<string, Function>)['refreshFeed'] === 'function') {
       (um.onFeedPage as Record<string, Function>)['refreshFeed']()
     }
+    if (um.onProfilePage && typeof (um.onProfilePage as Record<string, Function>)['refresh'] === 'function') {
+      (um.onProfilePage as Record<string, Function>)['refresh']()
+    }
     setTimeout(() => { this.submitting = false; promptAction.showToast({ message: '发布成功！🎉', duration: 2000 })
       this.title = ''; this.content = ''; this.promptText = ''; this.tags = []
       if (this.onCreated) this.onCreated()
