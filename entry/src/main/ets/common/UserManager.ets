@@ -110,6 +110,8 @@ export class UserManager {
       await this.dataPrefs.flush()
     }
     this.notifyPages()
+    // Delayed notification to ensure ProfilePage has rendered
+    setTimeout(() => this.notifyPages(), 500)
   }
 
   async logout(): Promise<void> {

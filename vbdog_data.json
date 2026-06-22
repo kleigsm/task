@@ -1,6 +1,28 @@
 {
   "posts": [
     {
+      "userId": "u19084716",
+      "title": "吃草莓方糕",
+      "content": "123",
+      "promptText": "123",
+      "category": "prompt",
+      "tags": [
+        "ChatGPT",
+        "Claude",
+        "编程",
+        "写作",
+        "绘画"
+      ],
+      "targetModel": "通用",
+      "images": [],
+      "id": "p1782118041890",
+      "createdAt": "2026-06-22",
+      "likes": 0,
+      "likedBy": [],
+      "collects": 0,
+      "collectedBy": []
+    },
+    {
       "userId": "u15715929",
       "title": "123456",
       "content": "123456",
@@ -35,10 +57,14 @@
       "images": [],
       "id": "p1782107709600",
       "createdAt": "2026-06-22",
-      "likes": 0,
-      "likedBy": [],
-      "collects": 0,
-      "collectedBy": []
+      "likes": 1,
+      "likedBy": [
+        "u19084716"
+      ],
+      "collects": 1,
+      "collectedBy": [
+        "u19084716"
+      ]
     },
     {
       "id": "p1",
@@ -286,7 +312,7 @@
       "id": "u19084716",
       "username": "user_190847",
       "displayName": "吃草莓方糕",
-      "avatar": "🐕",
+      "avatar": "🐮",
       "bio": "VBDog社区成员",
       "followers": 0,
       "following": 0,
@@ -296,6 +322,33 @@
     }
   ],
   "notifications": [
+    {
+      "type": "like",
+      "fromUserId": "u19084716",
+      "toUserId": "u15715929",
+      "postId": "p1782107709600",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782118051616"
+    },
+    {
+      "type": "like",
+      "fromUserId": "u19084716",
+      "toUserId": "u2",
+      "postId": "p3",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782117950383"
+    },
+    {
+      "type": "like",
+      "fromUserId": "u19084716",
+      "toUserId": "u1",
+      "postId": "p1",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782117946992"
+    },
     {
       "type": "like",
       "fromUserId": "u15715929",
