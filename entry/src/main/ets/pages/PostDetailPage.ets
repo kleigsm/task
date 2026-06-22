@@ -1,8 +1,8 @@
 import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_RED, C_COLLECT, C_BLUE, C_BORDER, C_GLASS,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, F_CAPT, F_SM, F_BODY, F_LG, F_H2, TARGET_MODELS } from '../common/Constants'
 import { Post, Comment, User } from '../common/Models'
-import { MOCK_POSTS, MOCK_COMMENTS } from '../common/MockData'
 import { UserManager } from '../common/UserManager'
+import { api } from '../common/ApiClient'
 import router from '@ohos.router'
 import { pasteboard } from '@kit.BasicServicesKit'
 import { promptAction } from '@kit.ArkUI'
@@ -22,13 +22,24 @@ import { promptAction } from '@kit.ArkUI'
     let params = router.getParams() as Record<string, Object>
     if (params && params['postId']) {
       this.postId = params['postId'] as string
-      let p = MOCK_POSTS.find(x => x.id === this.postId)
-      if (p) {
-        this.post = p; this.isLiked = p.isLiked; this.isCollected = p.isCollected
-        this.likes = p.likes; this.collects = p.collects
-      }
-      let c = MOCK_COMMENTS[this.postId]
-      if (c) this.comments = [...c]
+      api.onMessage((type: string, data: Record<string, Object>) => {
+        if (type === 'post:detail' && data['post']) {
+          let p = data['post'] as Post
+          this.post = p; this.isLiked = p.isLiked; this.isCollected = p.isCollected
+          this.likes = p.likes; this.collects = p.collects
+          this.comments = p.comments || []
+        }
+        if (type === 'post:like_result' && (data['postId'] as string) === this.postId) {
+          this.likes = data['likes'] as number; this.isLiked = data['isLiked'] as boolean
+        }
+        if (type === 'post:collect_result' && (data['postId'] as string) === this.postId) {
+          this.collects = data['collects'] as number; this.isCollected = data['isCollected'] as boolean
+        }
+        if (type === 'post:comment_result' && data['comment']) {
+          this.comments = [data['comment'] as Comment, ...this.comments]
+        }
+      })
+      api.fetchPost(this.postId)
     }
   }
 
@@ -36,13 +47,15 @@ import { promptAction } from '@kit.ArkUI'
   @State collectScale: number = 1
 
   toggleLike(): void {
-    this.isLiked = !this.isLiked; this.likes += this.isLiked ? 1 : -1
+    let userId = UserManager.getInstance().getCurrentUser().id
+    let authorId = this.post.user ? this.post.user.id : ''
+    api.toggleLike(this.postId, userId, authorId)
     this.likeScale = 1.4; animateTo({ duration: 150, curve: Curve.EaseOut }, () => { this.likeScale = 1 })
   }
   toggleCollect(): void {
-    this.isCollected = !this.isCollected; this.collects += this.isCollected ? 1 : -1
+    let userId = UserManager.getInstance().getCurrentUser().id
+    api.toggleCollect(this.postId, userId)
     this.collectScale = 1.4; animateTo({ duration: 150, curve: Curve.EaseOut }, () => { this.collectScale = 1 })
-    if (this.isCollected) promptAction.showToast({ message: '已收藏', duration: 1500 })
   }
   copyPrompt(): void {
     pasteboard.getSystemPasteboard().setData(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, this.post.promptText))
@@ -50,10 +63,10 @@ import { promptAction } from '@kit.ArkUI'
   }
   addComment(): void {
     if (!this.commentText.trim()) return
-    let c = new Comment()
-    c.id = 'c' + Date.now(); c.postId = this.postId; c.user = UserManager.getInstance().getCurrentUser(); c.content = this.commentText
-    c.likes = 0; c.createdAt = '刚刚'; c.replyTo = ''
-    this.comments = [c, ...this.comments]; this.commentText = ''; this.showCommentInput = false
+    let userId = UserManager.getInstance().getCurrentUser().id
+    let authorId = this.post.user ? this.post.user.id : ''
+    api.addComment(this.postId, userId, this.commentText.trim(), authorId, '')
+    this.commentText = ''; this.showCommentInput = false
   }
 
   build() {

@@ -2,6 +2,8 @@ import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BLUE, C_BORDER,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, F_SM, F_BODY, F_LG, F_H3,
   CATEGORIES, TARGET_MODELS, HOT_TAGS, Category, VTag } from '../common/Constants'
 import { promptAction } from '@kit.ArkUI'
+import { api } from '../common/ApiClient'
+import { UserManager } from '../common/UserManager'
 
 @Component export struct CreatePage {
   @State title: string = ''; @State content: string = ''; @State promptText: string = ''; @State category: string = 'prompt'
@@ -12,10 +14,12 @@ import { promptAction } from '@kit.ArkUI'
     if (!this.title.trim()) { promptAction.showToast({ message: '请输入标题', duration: 2000 }); return }
     if (!this.promptText.trim()) { promptAction.showToast({ message: '请输入Prompt内容', duration: 2000 }); return }
     this.submitting = true
+    let userId = UserManager.getInstance().getCurrentUser().id
+    api.createPost(userId, this.title.trim(), this.content.trim(), this.promptText.trim(), this.category, this.tags, this.targetModel)
     setTimeout(() => { this.submitting = false; promptAction.showToast({ message: '发布成功！🎉', duration: 2000 })
       this.title = ''; this.content = ''; this.promptText = ''; this.tags = []
       if (this.onCreated) this.onCreated()
-    }, 1000)
+    }, 500)
   }
 
   toggleTag(tag: string): void {
