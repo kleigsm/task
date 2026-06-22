@@ -29,6 +29,7 @@ import { promptAction } from '@kit.ArkUI'
 
   build() {
     Column() {
+      Text((this._ver).toString()).fontSize(0).width(0).height(0)
       Column() {
         Row() {
           Text(this.um.getCurrentUser().avatar || '🐕').fontSize(48)
