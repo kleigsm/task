@@ -20,8 +20,16 @@ export class UserManager {
   async init(ctx: Context): Promise<void> {
     this.dataPrefs = await preferences.getPreferences(ctx, PREF_NAME)
     let uid = await this.dataPrefs.get(KEY_USER_ID, '') as string
+    let phone = await this.dataPrefs.get(KEY_PHONE, '') as string
     if (uid) {
       let u = MOCK_USERS.find((x: User) => x.id === uid)
+      if (!u && phone) {
+        // User registered last session but MOCK_USERS reset on restart
+        u = new User()
+        u.id = uid; u.username = 'user_' + phone.substring(0, 6); u.displayName = '用户' + phone.substring(0, 4)
+        u.bio = 'VBDog社区成员'; u.followers = 0; u.following = 0; u.postCount = 0; u.level = 1
+        MOCK_USERS.push(u)
+      }
       if (u) { this.currentUser = u; this.isLoggedIn = true }
       else { this.isLoggedIn = false; this.currentUser = null }
     }
