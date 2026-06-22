@@ -34,8 +34,19 @@ export class UserManager {
     let savedAvatar = await this.dataPrefs.get(KEY_AVATAR, '') as string
     let savedFollowed = await this.dataPrefs.get(KEY_FOLLOWED, '') as string
     if (savedFollowed) {
-      try { this.followedIds = new Set(JSON.parse(savedFollowed)) } catch (e) {}
+      try { this.followedIds = new Set(JSON.parse(savedFollowed) as string[]) } catch (e) {}
     }
+    let savedLikes = await this.dataPrefs.get('likedPostIds', '') as string
+    if (savedLikes) {
+      try { this.likedPostIds = new Set(JSON.parse(savedLikes) as string[]) } catch (e) {}
+    }
+    let savedCollects = await this.dataPrefs.get('collectedPostIds', '') as string
+    if (savedCollects) {
+      try { this.collectedPostIds = new Set(JSON.parse(savedCollects) as string[]) } catch (e) {}
+    }
+    // Seed demo data: pre-like & pre-collect for new users
+    if (this.likedPostIds.size === 0) { this.likedPostIds.add('p1'); this.likedPostIds.add('p3') }
+    if (this.collectedPostIds.size === 0) { this.collectedPostIds.add('p2'); this.collectedPostIds.add('p4') }
     if (uid) {
       let u = MOCK_USERS.find((x: User) => x.id === uid)
       if (!u && phone) {
@@ -141,14 +152,18 @@ export class UserManager {
     if (dp && typeof dp['onProfileChanged'] === 'function') dp['onProfileChanged']()
   }
 
-  private async saveFollowed(): Promise<void> {
+  async saveSets(): Promise<void> {
     if (this.dataPrefs) {
-      let arr: string[] = []; this.followedIds.forEach((id: string) => { arr.push(id) })
-      await this.dataPrefs.put(KEY_FOLLOWED, JSON.stringify(arr))
+      let fa: string[] = []; this.followedIds.forEach((id: string) => { fa.push(id) })
+      await this.dataPrefs.put(KEY_FOLLOWED, JSON.stringify(fa))
+      let la: string[] = []; this.likedPostIds.forEach((id: string) => { la.push(id) })
+      await this.dataPrefs.put('likedPostIds', JSON.stringify(la))
+      let ca: string[] = []; this.collectedPostIds.forEach((id: string) => { ca.push(id) })
+      await this.dataPrefs.put('collectedPostIds', JSON.stringify(ca))
       await this.dataPrefs.flush()
     }
   }
-  followUser(uid: string): void { this.followedIds.add(uid); this.notifyPages(); this.saveFollowed() }
-  unfollowUser(uid: string): void { this.followedIds.delete(uid); this.notifyPages(); this.saveFollowed() }
+  followUser(uid: string): void { this.followedIds.add(uid); this.notifyPages(); this.saveSets() }
+  unfollowUser(uid: string): void { this.followedIds.delete(uid); this.notifyPages(); this.saveSets() }
   isUserFollowed(uid: string): boolean { return this.followedIds.has(uid) }
 }

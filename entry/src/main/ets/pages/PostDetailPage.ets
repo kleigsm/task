@@ -74,8 +74,8 @@ import { promptAction } from '@kit.ArkUI'
   toggleLike(): void {
     this.isLiked = !this.isLiked; this.likes += this.isLiked ? 1 : -1
     let um = UserManager.getInstance()
-    if (this.isLiked) { um.likedPostIds.add(this.postId) }
-    else { um.likedPostIds.delete(this.postId) }
+    if (this.isLiked) { um.likedPostIds.add(this.postId); um.saveSets() }
+    else { um.likedPostIds.delete(this.postId); um.saveSets() }
     if (this.isLiked && this.post.user) { um.addLike(this.post.user.id) }
     if (api.isConnected()) {
       let userId = UserManager.getInstance().getCurrentUser().id

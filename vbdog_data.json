@@ -57,8 +57,10 @@
       "likedBy": [
         "u15715929"
       ],
-      "collects": 2890,
-      "collectedBy": [],
+      "collects": 2891,
+      "collectedBy": [
+        "u15715929"
+      ],
       "createdAt": "2026-06-20",
       "comments": [
         {
@@ -96,10 +98,14 @@
         "绘画"
       ],
       "targetModel": "Midjourney",
-      "likes": 5600,
-      "likedBy": [],
-      "collects": 4800,
-      "collectedBy": [],
+      "likes": 5601,
+      "likedBy": [
+        "u15715929"
+      ],
+      "collects": 4801,
+      "collectedBy": [
+        "u15715929"
+      ],
       "createdAt": "2026-06-19"
     },
     {
@@ -274,6 +280,15 @@
     }
   ],
   "notifications": [
+    {
+      "type": "like",
+      "fromUserId": "u15715929",
+      "toUserId": "u3",
+      "postId": "p2",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782109414749"
+    },
     {
       "type": "like",
       "fromUserId": "u15715929",
