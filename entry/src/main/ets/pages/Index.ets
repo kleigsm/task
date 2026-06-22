@@ -16,17 +16,14 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
   private userMgr: UserManager = UserManager.getInstance()
 
   aboutToAppear(): void {
+    // Connect to bridge immediately (always)
+    api.connect('ws://localhost:3000', '')
+
     let ctx = this.getUIContext().getHostContext()
     if (ctx) {
       this.userMgr.init(ctx).then(() => {
         if (!this.userMgr.isLoggedIn) {
           setTimeout(() => { router.pushUrl({ url: 'pages/LoginPage' }) }, 300)
-        } else {
-          // Connect to bridge backend
-          api.connect('ws://localhost:3000', '')
-          api.onMessage((type: string, data: Record<string, Object>) => {
-            // Messages are handled in individual pages
-          })
         }
       })
     }
