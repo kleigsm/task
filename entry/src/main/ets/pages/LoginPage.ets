@@ -36,7 +36,15 @@ import { api } from '../common/ApiClient'
       return
     }
     let name = this.isRegister ? this.nickname.trim() : ''
-    api.login(this.phone.trim(), name)
+    if (api.isConnected()) {
+      api.login(this.phone.trim(), name)
+    } else {
+      // Offline: use local UserManager
+      this.userMgr.login(this.phone.trim(), name).then(() => {
+        promptAction.showToast({ message: this.isRegister ? '离线注册成功' : '离线登录成功', duration: 1500 })
+        setTimeout(() => { router.back() }, 600)
+      })
+    }
   }
 
   build() {

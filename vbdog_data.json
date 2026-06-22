@@ -1,0 +1,207 @@
+{
+  "posts": [
+    {
+      "id": "p1",
+      "userId": "u1",
+      "title": "让GPT-4输出完美JSON的万能Prompt",
+      "content": "分享一个我调试了三个月的神级prompt",
+      "promptText": "你是一个JSON输出引擎。请严格按以下schema输出...",
+      "category": "prompt",
+      "tags": [
+        "ChatGPT",
+        "JSON",
+        "编程"
+      ],
+      "targetModel": "GPT-4",
+      "likes": 3421,
+      "likedBy": [],
+      "collects": 2890,
+      "collectedBy": [],
+      "createdAt": "2026-06-20"
+    },
+    {
+      "id": "p2",
+      "userId": "u3",
+      "title": "Midjourney赛博朋克风格全系列咒语合集",
+      "content": "整理了50组赛博朋克风格的MJ咒语",
+      "promptText": "cyberpunk warrior in neon-lit Tokyo street --ar 16:9 --stylize 1000",
+      "category": "prompt",
+      "tags": [
+        "Midjourney",
+        "绘画"
+      ],
+      "targetModel": "Midjourney",
+      "likes": 5600,
+      "likedBy": [],
+      "collects": 4800,
+      "collectedBy": [],
+      "createdAt": "2026-06-19"
+    },
+    {
+      "id": "p3",
+      "userId": "u2",
+      "title": "我的Claude Code Skill：一键生成RESTful API",
+      "content": "输入数据模型自动生成完整CRUD接口",
+      "promptText": "# REST API Generator Skill\n输入你的数据模型...",
+      "category": "skill",
+      "tags": [
+        "Claude",
+        "编程"
+      ],
+      "targetModel": "Claude Sonnet",
+      "likes": 2800,
+      "likedBy": [],
+      "collects": 2100,
+      "collectedBy": [],
+      "createdAt": "2026-06-18"
+    },
+    {
+      "id": "p4",
+      "userId": "u2",
+      "title": "VibeCoding实战：24小时用AI搭建电商MVP",
+      "content": "不写一行代码，纯用自然语言描述需求",
+      "promptText": "成果：用户系统、商品管理、购物车...",
+      "category": "vibe",
+      "tags": [
+        "VibeCoding",
+        "全栈"
+      ],
+      "targetModel": "Claude Opus",
+      "likes": 8900,
+      "likedBy": [],
+      "collects": 7500,
+      "collectedBy": [],
+      "createdAt": "2026-06-17"
+    },
+    {
+      "id": "p5",
+      "userId": "u1",
+      "title": "产品经理必备：PRD自动生成Prompt",
+      "content": "从一句话需求直接输出专业PRD",
+      "promptText": "你是一位资深产品经理...",
+      "category": "prompt",
+      "tags": [
+        "产品经理",
+        "ChatGPT"
+      ],
+      "targetModel": "GPT-4o",
+      "likes": 4500,
+      "likedBy": [],
+      "collects": 3800,
+      "collectedBy": [],
+      "createdAt": "2026-06-15"
+    },
+    {
+      "id": "p6",
+      "userId": "u3",
+      "title": "AI视频生成：Sora提示词实战技巧",
+      "content": "20个高质量提示词模板",
+      "promptText": "A cinematic drone shot...",
+      "category": "tutorial",
+      "tags": [
+        "视频",
+        "Sora"
+      ],
+      "targetModel": "Sora",
+      "likes": 6700,
+      "likedBy": [],
+      "collects": 5200,
+      "collectedBy": [],
+      "createdAt": "2026-06-14"
+    },
+    {
+      "id": "p7",
+      "userId": "u2",
+      "title": "我用AI做了一个月副业，赚了5000块",
+      "content": "利用AI开发小工具接单",
+      "promptText": "工具：Excel自动化、网页爬虫...",
+      "category": "vibe",
+      "tags": [
+        "副业",
+        "赚钱"
+      ],
+      "targetModel": "通用",
+      "likes": 12000,
+      "likedBy": [],
+      "collects": 9800,
+      "collectedBy": [],
+      "createdAt": "2026-06-13"
+    },
+    {
+      "id": "p8",
+      "userId": "u1",
+      "title": "Claude Skill开发完全指南",
+      "content": "50+个Skill开发经验总结",
+      "promptText": "# Skill开发最佳实践\n1.明确输入输出...",
+      "category": "tutorial",
+      "tags": [
+        "Claude",
+        "Skill"
+      ],
+      "targetModel": "Claude Opus",
+      "likes": 1800,
+      "likedBy": [],
+      "collects": 1600,
+      "collectedBy": [],
+      "createdAt": "2026-06-12"
+    }
+  ],
+  "users": [
+    {
+      "id": "u1",
+      "username": "prompt_master",
+      "displayName": "Prompt大师",
+      "avatar": "",
+      "bio": "分享优质prompt",
+      "followers": 12800,
+      "following": 89,
+      "postCount": 5,
+      "level": 9,
+      "likesReceived": 52000
+    },
+    {
+      "id": "u2",
+      "username": "ai_coder",
+      "displayName": "AI编程侠",
+      "avatar": "",
+      "bio": "VibeCoding先行者",
+      "followers": 8900,
+      "following": 234,
+      "postCount": 3,
+      "level": 8,
+      "likesReceived": 31000
+    },
+    {
+      "id": "u3",
+      "username": "design_girl",
+      "displayName": "设计小鹿",
+      "avatar": "",
+      "bio": "AI绘画重度用户",
+      "followers": 25600,
+      "following": 67,
+      "postCount": 7,
+      "level": 10,
+      "likesReceived": 98000
+    }
+  ],
+  "notifications": [
+    {
+      "id": "n1",
+      "type": "like",
+      "fromUserId": "u3",
+      "toUserId": "u1",
+      "postId": "p1",
+      "read": false,
+      "createdAt": "2分钟前"
+    },
+    {
+      "id": "n2",
+      "type": "collect",
+      "fromUserId": "u2",
+      "toUserId": "u1",
+      "postId": "p1",
+      "read": false,
+      "createdAt": "15分钟前"
+    }
+  ]
+}

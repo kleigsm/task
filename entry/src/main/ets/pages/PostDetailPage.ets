@@ -2,6 +2,7 @@ import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_RED, C_COLLECT, C
   S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, F_CAPT, F_SM, F_BODY, F_LG, F_H2, TARGET_MODELS } from '../common/Constants'
 import { Post, Comment, User } from '../common/Models'
 import { UserManager } from '../common/UserManager'
+import { MOCK_POSTS, MOCK_COMMENTS } from '../common/MockData'
 import { api } from '../common/ApiClient'
 import router from '@ohos.router'
 import { pasteboard } from '@kit.BasicServicesKit'
@@ -39,7 +40,18 @@ import { promptAction } from '@kit.ArkUI'
           this.comments = [data['comment'] as Comment, ...this.comments]
         }
       })
-      api.fetchPost(this.postId)
+      if (api.isConnected()) {
+        api.fetchPost(this.postId)
+      } else {
+        // Offline fallback
+        let p = MOCK_POSTS.find((x: Post) => x.id === this.postId)
+        if (p) {
+          this.post = p; this.isLiked = p.isLiked; this.isCollected = p.isCollected
+          this.likes = p.likes; this.collects = p.collects
+          let c = MOCK_COMMENTS[this.postId]
+          if (c) this.comments = [...c]
+        }
+      }
     }
   }
 
@@ -47,14 +59,22 @@ import { promptAction } from '@kit.ArkUI'
   @State collectScale: number = 1
 
   toggleLike(): void {
-    let userId = UserManager.getInstance().getCurrentUser().id
-    let authorId = this.post.user ? this.post.user.id : ''
-    api.toggleLike(this.postId, userId, authorId)
+    if (api.isConnected()) {
+      let userId = UserManager.getInstance().getCurrentUser().id
+      let authorId = this.post.user ? this.post.user.id : ''
+      api.toggleLike(this.postId, userId, authorId)
+    } else {
+      this.isLiked = !this.isLiked; this.likes += this.isLiked ? 1 : -1
+    }
     this.likeScale = 1.4; animateTo({ duration: 150, curve: Curve.EaseOut }, () => { this.likeScale = 1 })
   }
   toggleCollect(): void {
-    let userId = UserManager.getInstance().getCurrentUser().id
-    api.toggleCollect(this.postId, userId)
+    if (api.isConnected()) {
+      let userId = UserManager.getInstance().getCurrentUser().id
+      api.toggleCollect(this.postId, userId)
+    } else {
+      this.isCollected = !this.isCollected; this.collects += this.isCollected ? 1 : -1
+    }
     this.collectScale = 1.4; animateTo({ duration: 150, curve: Curve.EaseOut }, () => { this.collectScale = 1 })
   }
   copyPrompt(): void {

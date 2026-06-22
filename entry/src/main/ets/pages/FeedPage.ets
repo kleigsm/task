@@ -2,6 +2,7 @@ import { C_PRIMARY, C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_BORDER, C_GLASS,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, R_XL, F_CAPT, F_SM, F_BODY,
   CATEGORIES, Category } from '../common/Constants'
 import { Post } from '../common/Models'
+import { MOCK_POSTS } from '../common/MockData'
 import { api } from '../common/ApiClient'
 import router from '@ohos.router'
 
@@ -78,7 +79,13 @@ import router from '@ohos.router'
 
   filterPosts(catId: string): void {
     this.activeCat = catId
-    api.fetchPosts(catId)
+    if (api.isConnected()) {
+      api.fetchPosts(catId)
+    } else {
+      // Offline fallback
+      let list = catId === 'all' ? [...MOCK_POSTS] : MOCK_POSTS.filter((p: Post) => p.category === catId)
+      this.distributePosts(list)
+    }
   }
 
   distributePosts(list: Post[]): void {
