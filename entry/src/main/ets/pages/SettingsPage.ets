@@ -36,8 +36,14 @@ import { UserManager } from '../common/UserManager'
         Text('Vibe your code, share your prompt').fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
       }.width('100%').padding(S_XL).alignItems(HorizontalAlign.Center).margin({ top: 24 })
 
-      Button('退出登录').fontSize(F_BODY).fontColor(C_PRIMARY).backgroundColor(C_CARD).borderRadius(22)
+      Button('切换账号').fontSize(F_BODY).fontColor(C_PRIMARY).backgroundColor(C_CARD).borderRadius(22)
         .borderWidth(1).borderColor(C_PRIMARY).height(44).width('80%').margin({ top: S_LG })
+        .onClick(() => {
+          let mgr = UserManager.getInstance()
+          mgr.switchAccount().then(() => { router.pushUrl({ url: 'pages/LoginPage' }) })
+        })
+      Button('退出登录').fontSize(F_BODY).fontColor(C_TEXT3).backgroundColor(C_BG).borderRadius(22)
+        .height(44).width('80%').margin({ top: S_MD })
         .onClick(() => {
           let mgr = UserManager.getInstance()
           mgr.logout().then(() => { router.pushUrl({ url: 'pages/LoginPage' }) })
