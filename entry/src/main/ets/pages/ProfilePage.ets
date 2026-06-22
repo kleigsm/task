@@ -26,13 +26,12 @@ import { promptAction } from '@kit.ArkUI'
   }
 
   build() {
-    // Read directly from UserManager Sets on every render — @StorageLink ensures rebuild
-    let uid = this.um.getCurrentUser().id
-    let myList = MOCK_POSTS.filter((p: Post) => p.user.id === uid)
-    let likeList = MOCK_POSTS.filter((p: Post) => this.um.likedPostIds.has(p.id))
-    let collList = MOCK_POSTS.filter((p: Post) => this.um.collectedPostIds.has(p.id))
-
     Column() {
+      // Read fresh from UserManager Sets on every render
+      let uid = this.um.getCurrentUser().id
+      let myList = MOCK_POSTS.filter((p: Post) => p.user.id === uid)
+      let likeList = MOCK_POSTS.filter((p: Post) => this.um.likedPostIds.has(p.id))
+      let collList = MOCK_POSTS.filter((p: Post) => this.um.collectedPostIds.has(p.id))
       Column() {
         Row() {
           Text(this.av).fontSize(48)
