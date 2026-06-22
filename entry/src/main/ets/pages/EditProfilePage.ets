@@ -1,5 +1,6 @@
 import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BORDER,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, F_SM, F_BODY, F_LG } from '../common/Constants'
+import { User } from '../common/Models'
 import { UserManager } from '../common/UserManager'
 import { api } from '../common/ApiClient'
 import router from '@ohos.router'
