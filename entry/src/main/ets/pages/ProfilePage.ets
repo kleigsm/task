@@ -33,8 +33,8 @@ import { promptAction } from '@kit.ArkUI'
   }
 
   build() {
-    if (this._pv !== this._lastPv) { this._lastPv = this._pv; this.refresh() }
     Column() {
+      if (this._pv !== this._lastPv) { this._lastPv = this._pv; this.refresh() }
       Column() {
         Row() {
           Text(this.av).fontSize(48)
