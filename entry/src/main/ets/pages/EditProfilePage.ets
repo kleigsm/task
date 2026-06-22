@@ -1,6 +1,5 @@
 import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BORDER,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, F_SM, F_BODY, F_LG } from '../common/Constants'
-import { User } from '../common/Models'
 import { UserManager } from '../common/UserManager'
 import { api } from '../common/ApiClient'
 import router from '@ohos.router'
@@ -22,13 +21,11 @@ const AVATARS: string[] = ['🐕','🐶','🐱','🦊','🐼','🐨','🐯','�
   }
 
   save(): void {
-    let userId: string = this.userMgr.getCurrentUser().id
     if (api.isConnected()) {
-      api.updateProfile(userId, this.name.trim(), this.bio.trim(), this.avatar)
+      api.updateProfile(this.userMgr.getCurrentUser().id, this.name.trim(), this.bio.trim(), this.avatar)
     }
-    // Also update locally
-    let user: User = this.userMgr.getCurrentUser()
-    user.displayName = this.name.trim(); user.bio = this.bio.trim(); user.avatar = this.avatar
+    // Save to DataStore for persistence
+    this.userMgr.saveProfile(this.name.trim(), this.bio.trim(), this.avatar)
     promptAction.showToast({ message: '保存成功', duration: 1500 })
     router.back()
   }

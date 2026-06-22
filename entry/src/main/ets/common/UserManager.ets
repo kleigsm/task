@@ -5,6 +5,9 @@ import { preferences } from '@kit.ArkData'
 const PREF_NAME = 'vbdog_user'
 const KEY_USER_ID = 'loggedInUserId'
 const KEY_PHONE = 'loggedInPhone'
+const KEY_DISPLAY_NAME = 'displayName'
+const KEY_BIO = 'bio'
+const KEY_AVATAR = 'avatar'
 
 export class UserManager {
   private static instance: UserManager | null = null
@@ -21,17 +24,39 @@ export class UserManager {
     this.dataPrefs = await preferences.getPreferences(ctx, PREF_NAME)
     let uid = await this.dataPrefs.get(KEY_USER_ID, '') as string
     let phone = await this.dataPrefs.get(KEY_PHONE, '') as string
+    let savedName = await this.dataPrefs.get(KEY_DISPLAY_NAME, '') as string
+    let savedBio = await this.dataPrefs.get(KEY_BIO, '') as string
+    let savedAvatar = await this.dataPrefs.get(KEY_AVATAR, '') as string
     if (uid) {
       let u = MOCK_USERS.find((x: User) => x.id === uid)
       if (!u && phone) {
-        // User registered last session but MOCK_USERS reset on restart
         u = new User()
-        u.id = uid; u.username = 'user_' + phone.substring(0, 6); u.displayName = '用户' + phone.substring(0, 4)
-        u.bio = 'VBDog社区成员'; u.followers = 0; u.following = 0; u.postCount = 0; u.level = 1
+        u.id = uid; u.username = 'user_' + phone.substring(0, 6)
+        u.displayName = savedName || '用户' + phone.substring(0, 4)
+        u.bio = savedBio || 'VBDog社区成员'
+        u.avatar = savedAvatar || ''
+        u.followers = 0; u.following = 0; u.postCount = 0; u.level = 1
         MOCK_USERS.push(u)
       }
-      if (u) { this.currentUser = u; this.isLoggedIn = true }
-      else { this.isLoggedIn = false; this.currentUser = null }
+      if (u) {
+        // Restore saved profile over mock data
+        if (savedName) u.displayName = savedName
+        if (savedBio) u.bio = savedBio
+        if (savedAvatar) u.avatar = savedAvatar
+        this.currentUser = u; this.isLoggedIn = true
+      } else { this.isLoggedIn = false; this.currentUser = null }
+    }
+  }
+
+  async saveProfile(name: string, bio: string, avatar: string): Promise<void> {
+    if (this.currentUser) {
+      this.currentUser.displayName = name; this.currentUser.bio = bio; this.currentUser.avatar = avatar
+    }
+    if (this.dataPrefs) {
+      await this.dataPrefs.put(KEY_DISPLAY_NAME, name)
+      await this.dataPrefs.put(KEY_BIO, bio)
+      await this.dataPrefs.put(KEY_AVATAR, avatar)
+      await this.dataPrefs.flush()
     }
   }
 
