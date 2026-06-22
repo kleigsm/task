@@ -3,6 +3,8 @@ import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BLUE, C_BORDER,
   CATEGORIES, TARGET_MODELS, HOT_TAGS, Category, VTag } from '../common/Constants'
 import { promptAction } from '@kit.ArkUI'
 import { photoAccessHelper } from '@kit.MediaLibraryKit'
+import { Post } from '../common/Models'
+import { MOCK_POSTS } from '../common/MockData'
 import { api } from '../common/ApiClient'
 import { UserManager } from '../common/UserManager'
 
@@ -17,10 +19,22 @@ import { UserManager } from '../common/UserManager'
     this.submitting = true
     let userId = UserManager.getInstance().getCurrentUser().id
     api.createPost(userId, this.title.trim(), this.content.trim(), this.promptText.trim(), this.category, this.tags, this.targetModel)
+    // Also add locally for immediate display
+    let p = new Post()
+    p.id = 'p_local' + Date.now(); p.user = UserManager.getInstance().getCurrentUser(); p.title = this.title.trim()
+    p.content = this.content.trim(); p.promptText = this.promptText.trim(); p.category = this.category
+    p.tags = this.tags; p.targetModel = this.targetModel; p.likes = 0; p.collects = 0
+    p.isLiked = false; p.isCollected = false; p.createdAt = '刚刚'; p.images = []
+    MOCK_POSTS.unshift(p)
+    // Notify feed to refresh
+    let um = UserManager.getInstance()
+    if (um.onFeedPage && typeof (um.onFeedPage as Record<string, Function>)['refreshFeed'] === 'function') {
+      (um.onFeedPage as Record<string, Function>)['refreshFeed']()
+    }
     setTimeout(() => { this.submitting = false; promptAction.showToast({ message: '发布成功！🎉', duration: 2000 })
       this.title = ''; this.content = ''; this.promptText = ''; this.tags = []
       if (this.onCreated) this.onCreated()
-    }, 500)
+    }, 300)
   }
 
   toggleTag(tag: string): void {

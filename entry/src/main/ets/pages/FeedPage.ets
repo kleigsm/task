@@ -69,6 +69,7 @@ import router from '@ohos.router'
   @State rightPosts: Post[] = []
 
   aboutToAppear(): void {
+    UserManager.getInstance().onFeedPage = this
     api.onMessage((type: string, data: Record<string, Object>) => {
       if (type === 'post:list') {
         let list = data['posts'] as Post[]
@@ -77,6 +78,8 @@ import router from '@ohos.router'
     })
     this.filterPosts('all')
   }
+
+  refreshFeed(): void { this.filterPosts(this.activeCat) }
 
   filterPosts(catId: string): void {
     this.activeCat = catId

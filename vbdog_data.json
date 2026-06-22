@@ -1,6 +1,28 @@
 {
   "posts": [
     {
+      "userId": "u15715929",
+      "title": "大黄狗",
+      "content": "123456789",
+      "promptText": "123456789",
+      "category": "prompt",
+      "tags": [
+        "ChatGPT",
+        "Claude",
+        "编程",
+        "绘画",
+        "写作"
+      ],
+      "targetModel": "GPT-4",
+      "images": [],
+      "id": "p1782107709600",
+      "createdAt": "2026-06-22",
+      "likes": 0,
+      "likedBy": [],
+      "collects": 0,
+      "collectedBy": []
+    },
+    {
       "id": "p1",
       "userId": "u1",
       "title": "让GPT-4输出完美JSON的万能Prompt",

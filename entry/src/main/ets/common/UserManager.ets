@@ -18,6 +18,7 @@ export class UserManager {
 
   onProfilePage: object | null = null
   onDetailPage: object | null = null
+  onFeedPage: object | null = null
 
   static getInstance(): UserManager {
     if (!UserManager.instance) UserManager.instance = new UserManager()
