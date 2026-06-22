@@ -74,7 +74,15 @@ import router from '@ohos.router'
     api.onMessage((type: string, data: Record<string, Object>) => {
       if (type === 'post:list') {
         let list = data['posts'] as Post[]
-        if (list) { this.posts = list; this.distributePosts(list) }
+        if (list) {
+          // Sync bridge posts into MOCK_POSTS so ProfilePage can find them
+          for (let bp of list) {
+            let existing = MOCK_POSTS.findIndex((p: Post) => p.id === bp.id)
+            if (existing > -1) { MOCK_POSTS[existing] = bp }
+            else { MOCK_POSTS.unshift(bp) }
+          }
+          this.posts = list; this.distributePosts(list)
+        }
       }
     })
     this.filterPosts('all')

@@ -27,6 +27,9 @@ import { promptAction } from '@kit.ArkUI'
       api.onMessage((type: string, data: Record<string, Object>) => {
         if (type === 'post:detail' && data['post']) {
           let p = data['post'] as Post
+          // Sync into MOCK_POSTS
+          let ex = MOCK_POSTS.findIndex((x: Post) => x.id === p.id)
+          if (ex > -1) { MOCK_POSTS[ex] = p } else { MOCK_POSTS.unshift(p) }
           this.post = p; this.isLiked = p.isLiked; this.isCollected = p.isCollected
           this.likes = p.likes; this.collects = p.collects
           this.comments = p.comments || []

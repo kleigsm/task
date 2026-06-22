@@ -2,14 +2,14 @@
   "posts": [
     {
       "userId": "u19084716",
-      "title": "11d",
-      "content": "11d",
-      "promptText": "11d",
+      "title": "666",
+      "content": "99999",
+      "promptText": "999",
       "category": "prompt",
       "tags": [],
       "targetModel": "通用",
       "images": [],
-      "id": "p1782119707177",
+      "id": "p1782120379805",
       "createdAt": "2026-06-22",
       "likes": 1,
       "likedBy": [
@@ -19,6 +19,22 @@
       "collectedBy": [
         "u19084716"
       ]
+    },
+    {
+      "userId": "u19084716",
+      "title": "11d",
+      "content": "11d",
+      "promptText": "11d",
+      "category": "prompt",
+      "tags": [],
+      "targetModel": "通用",
+      "images": [],
+      "id": "p1782119707177",
+      "createdAt": "2026-06-22",
+      "likes": 0,
+      "likedBy": [],
+      "collects": 0,
+      "collectedBy": []
     },
     {
       "userId": "u19084716",
@@ -55,10 +71,14 @@
       "images": [],
       "id": "p1782108706002",
       "createdAt": "2026-06-22",
-      "likes": 0,
-      "likedBy": [],
-      "collects": 0,
-      "collectedBy": []
+      "likes": 1,
+      "likedBy": [
+        "u19084716"
+      ],
+      "collects": 1,
+      "collectedBy": [
+        "u19084716"
+      ]
     },
     {
       "userId": "u15715929",
@@ -344,6 +364,15 @@
     }
   ],
   "notifications": [
+    {
+      "type": "like",
+      "fromUserId": "u19084716",
+      "toUserId": "u15715929",
+      "postId": "p1782108706002",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782120349904"
+    },
     {
       "type": "like",
       "fromUserId": "u19084716",
