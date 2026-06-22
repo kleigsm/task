@@ -30,11 +30,11 @@ import router from '@ohos.router'
     Column() {
       Column() {
         Row() {
-          Text(this.av).fontSize(48)
+          Text(this.um.getCurrentUser().avatar || '🐕').fontSize(48)
           Column() {
-            Text(this.nick).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
-            Text('@' + this.uname).fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
-            Text('Lv.' + this.lv).fontSize(F_CAPT).fontColor(C_PRIMARY).fontWeight(FontWeight.Bold)
+            Text(this.um.getCurrentUser().displayName).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
+            Text('@' + this.um.getCurrentUser().username).fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
+            Text('Lv.' + this.um.getCurrentUser().level).fontSize(F_CAPT).fontColor(C_PRIMARY).fontWeight(FontWeight.Bold)
               .padding({ left: S_SM, right: S_SM, top: 2, bottom: 2 }).backgroundColor('#FFF3E0').borderRadius(8).margin({ top: 4 })
           }.layoutWeight(1).alignItems(HorizontalAlign.Start).margin({ left: S_LG })
           Text('编辑').fontSize(F_SM).fontColor(C_PRIMARY).padding({ left: S_LG, right: S_LG, top: S_SM, bottom: S_SM })

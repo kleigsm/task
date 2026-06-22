@@ -9,7 +9,7 @@ import { promptAction } from '@kit.ArkUI'
 
 @Entry @Component struct UserPage {
   @State currentUser: User = MOCK_USERS[0]
-  @State isFollowing: boolean = false
+  @StorageLink('profileVersion') _pv: number = 0
   private userPosts: Post[] = []
   private myId: string = ''
 
@@ -17,8 +17,6 @@ import { promptAction } from '@kit.ArkUI'
     this.myId = UserManager.getInstance().getCurrentUser().id
     let params = router.getParams() as Record<string, Object>
     let uid: string = params && params['userId'] ? params['userId'] as string : 'u1'
-    let um = UserManager.getInstance()
-    this.isFollowing = um.isUserFollowed(uid)
     let u = MOCK_USERS.find((x: User) => x.id === uid)
     if (u) { this.currentUser = u }
     this.userPosts = MOCK_POSTS.filter((p: Post) => p.user.id === uid)
@@ -33,11 +31,12 @@ import { promptAction } from '@kit.ArkUI'
   }
 
   toggleFollow(): void {
-    this.isFollowing = !this.isFollowing
-    if (this.isFollowing) { UserManager.getInstance().followUser(this.currentUser.id) }
-    else { UserManager.getInstance().unfollowUser(this.currentUser.id) }
+    let um = UserManager.getInstance()
+    let f = um.isUserFollowed(this.currentUser.id)
+    if (f) { um.unfollowUser(this.currentUser.id) }
+    else { um.followUser(this.currentUser.id) }
     if (api.isConnected()) { api.toggleFollow(this.currentUser.id, this.myId) }
-    this.currentUser.followers += this.isFollowing ? 1 : -1
+    this.currentUser.followers += f ? -1 : 1
   }
 
   sendMsg(): void {
@@ -64,9 +63,10 @@ import { promptAction } from '@kit.ArkUI'
           Column() { Text(this.currentUser.following.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
         }.width('100%').margin({ top: S_MD })
         Row() {
-          Button(this.isFollowing ? '已关注' : '+ 关注').fontSize(F_BODY)
-            .fontColor(this.isFollowing ? C_TEXT2 : '#FFFFFF')
-            .backgroundColor(this.isFollowing ? C_BG : C_PRIMARY).borderRadius(20).height(36).layoutWeight(1)
+          let f2 = UserManager.getInstance().isUserFollowed(this.currentUser.id)
+          Button(f2 ? '已关注' : '+ 关注').fontSize(F_BODY)
+            .fontColor(f2 ? C_TEXT2 : '#FFFFFF')
+            .backgroundColor(f2 ? C_BG : C_PRIMARY).borderRadius(20).height(36).layoutWeight(1)
             .onClick(() => { this.toggleFollow() })
           Button('私信').fontSize(F_BODY).fontColor(C_PRIMARY).backgroundColor(C_CARD)
             .borderRadius(20).height(36).layoutWeight(1).margin({ left: S_MD })

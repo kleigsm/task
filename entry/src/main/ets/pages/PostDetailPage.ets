@@ -29,9 +29,6 @@ import { promptAction } from '@kit.ArkUI'
           this.post = p; this.isLiked = p.isLiked; this.isCollected = p.isCollected
           this.likes = p.likes; this.collects = p.collects
           this.comments = p.comments || []
-          // Check follow state from UserManager
-          let authorId = p.user ? p.user.id : ''
-          this.isFollowingAuthor = UserManager.getInstance().isUserFollowed(authorId)
         }
         if (type === 'post:like_result' && (data['postId'] as string) === this.postId) {
           this.likes = data['likes'] as number; this.isLiked = data['isLiked'] as boolean
@@ -63,7 +60,7 @@ import { promptAction } from '@kit.ArkUI'
 
   @State likeScale: number = 1
   @State collectScale: number = 1
-  @State isFollowingAuthor: boolean = false
+  @StorageLink('profileVersion') _pv: number = 0
 
   toggleLike(): void {
     if (api.isConnected()) {
@@ -116,14 +113,14 @@ import { promptAction } from '@kit.ArkUI'
             }.margin({ left: S_MD }).alignItems(HorizontalAlign.Start)
             .onClick(() => { router.pushUrl({ url: 'pages/UserPage', params: { userId: this.post.user.id } }) })
             Blank()
-            Button(this.isFollowingAuthor ? '已关注' : '+ 关注').fontSize(F_SM)
-              .fontColor(this.isFollowingAuthor ? C_TEXT2 : '#FFFFFF')
-              .backgroundColor(this.isFollowingAuthor ? C_BG : C_PRIMARY).borderRadius(16).height(30)
+            let f = UserManager.getInstance().isUserFollowed(this.post.user.id)
+            Button(f ? '已关注' : '+ 关注').fontSize(F_SM)
+              .fontColor(f ? C_TEXT2 : '#FFFFFF')
+              .backgroundColor(f ? C_BG : C_PRIMARY).borderRadius(16).height(30)
               .onClick(() => {
-                this.isFollowingAuthor = !this.isFollowingAuthor
                 let um = UserManager.getInstance()
-                if (this.isFollowingAuthor) { um.followUser(this.post.user.id) }
-                else { um.unfollowUser(this.post.user.id) }
+                if (f) { um.unfollowUser(this.post.user.id) }
+                else { um.followUser(this.post.user.id) }
                 let myId = um.getCurrentUser().id
                 if (api.isConnected()) { api.toggleFollow(this.post.user.id, myId) }
               })
