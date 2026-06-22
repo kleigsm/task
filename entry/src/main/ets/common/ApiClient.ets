@@ -51,9 +51,9 @@ export class ApiClient {
   // ── Post API ──
   fetchPosts(category: string): void { this._send('post:list', 'category', category) }
   fetchPost(postId: string): void { this._send('post:detail', 'postId', postId) }
-  createPost(userId: string, title: string, content: string, promptText: string, category: string, tags: string[], targetModel: string): void {
+  createPost(postId: string, userId: string, title: string, content: string, promptText: string, category: string, tags: string[], targetModel: string): void {
     let p: Record<string, Object> = {} as Record<string, Object>
-    p['userId'] = userId; p['title'] = title; p['content'] = content; p['promptText'] = promptText
+    p['postId'] = postId; p['userId'] = userId; p['title'] = title; p['content'] = content; p['promptText'] = promptText
     p['category'] = category; p['tags'] = tags; p['targetModel'] = targetModel
     this._sendObj('post:create', p)
   }

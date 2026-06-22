@@ -19,7 +19,7 @@ import { UserManager } from '../common/UserManager'
     this.submitting = true
     let userId = UserManager.getInstance().getCurrentUser().id
     let postId = 'p' + Date.now()
-    api.createPost(userId, this.title.trim(), this.content.trim(), this.promptText.trim(), this.category, this.tags, this.targetModel)
+    api.createPost(postId, userId, this.title.trim(), this.content.trim(), this.promptText.trim(), this.category, this.tags, this.targetModel)
     // Also add locally with same ID for like/collect matching
     let p = new Post()
     p.id = postId; p.user = UserManager.getInstance().getCurrentUser(); p.title = this.title.trim()

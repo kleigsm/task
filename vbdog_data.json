@@ -11,10 +11,14 @@
       "images": [],
       "id": "p1782119707177",
       "createdAt": "2026-06-22",
-      "likes": 0,
-      "likedBy": [],
-      "collects": 0,
-      "collectedBy": []
+      "likes": 1,
+      "likedBy": [
+        "u19084716"
+      ],
+      "collects": 1,
+      "collectedBy": [
+        "u19084716"
+      ]
     },
     {
       "userId": "u19084716",
@@ -340,6 +344,15 @@
     }
   ],
   "notifications": [
+    {
+      "type": "like",
+      "fromUserId": "u19084716",
+      "toUserId": "u15715929",
+      "postId": "p1782107709600",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782120063822"
+    },
     {
       "type": "like",
       "fromUserId": "u19084716",
