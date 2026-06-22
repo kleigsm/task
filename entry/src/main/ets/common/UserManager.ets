@@ -125,8 +125,9 @@ export class UserManager {
     return this.followedIds.size + base
   }
   get followerCount(): number {
-    let base = this.currentUser?.followers || 0
-    return this.followerIds.size + base
+    // Followers = base from MOCK_USER data (updated dynamically by followUser/unfollowUser)
+    let u = this.currentUser || MOCK_USERS[0]
+    return u.followers
   }
 
   private bumpProfile(): void {
@@ -163,7 +164,18 @@ export class UserManager {
       await this.dataPrefs.flush()
     }
   }
-  followUser(uid: string): void { this.followedIds.add(uid); this.notifyPages(); this.saveSets() }
-  unfollowUser(uid: string): void { this.followedIds.delete(uid); this.notifyPages(); this.saveSets() }
+  followUser(uid: string): void {
+    this.followedIds.add(uid)
+    // Also increment the followed user's follower count in MOCK_USER data
+    let target = MOCK_USERS.find((u: User) => u.id === uid)
+    if (target) target.followers++
+    this.notifyPages(); this.saveSets()
+  }
+  unfollowUser(uid: string): void {
+    this.followedIds.delete(uid)
+    let target = MOCK_USERS.find((u: User) => u.id === uid)
+    if (target && target.followers > 0) target.followers--
+    this.notifyPages(); this.saveSets()
+  }
   isUserFollowed(uid: string): boolean { return this.followedIds.has(uid) }
 }
