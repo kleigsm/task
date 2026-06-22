@@ -91,7 +91,7 @@ import router from '@ohos.router'
       } else {
         List() { ForEach(this.collected, (p: Post) => {
             ListItem() {
-              Row() { Text('⭐').fontSize(16).margin({ right: S_MD }); Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1).maxLines(1); Text(p.this.u.displayName).fontSize(F_CAPT).fontColor(C_TEXT3) }
+              Row() { Text('⭐').fontSize(16).margin({ right: S_MD }); Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1).maxLines(1); Text(p.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3) }
               .width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD })
               .onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) })
             }
