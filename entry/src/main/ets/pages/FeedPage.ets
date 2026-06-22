@@ -4,6 +4,7 @@ import { C_PRIMARY, C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_BORDER, C_GLASS,
 import { Post } from '../common/Models'
 import { MOCK_POSTS } from '../common/MockData'
 import { api } from '../common/ApiClient'
+import { UserManager } from '../common/UserManager'
 import router from '@ohos.router'
 
 @Component struct PostCard {
