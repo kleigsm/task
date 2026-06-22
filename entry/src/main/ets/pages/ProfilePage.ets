@@ -12,6 +12,7 @@ import { promptAction } from '@kit.ArkUI'
   @State uname: string = ''; @State lv: number = 1
   @State fol: number = 0; @State fow: number = 0; @State lks: number = 0
   @State showFollowList: boolean = false; @State showFollowerList: boolean = false
+  private um: UserManager = UserManager.getInstance()
   private get myPosts(): Post[] {
     let uid = this.um.getCurrentUser().id
     return MOCK_POSTS.filter((p: Post) => p.user.id === uid)
