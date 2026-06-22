@@ -39,6 +39,9 @@ import { promptAction } from '@kit.ArkUI'
         if (type === 'post:comment_result' && data['comment']) {
           this.comments = [data['comment'] as Comment, ...this.comments]
         }
+        if (type === 'user:follow_result' && data['isFollowing'] !== undefined) {
+          this.isFollowingAuthor = data['isFollowing'] as boolean
+        }
       })
       if (api.isConnected()) {
         api.fetchPost(this.postId)
@@ -57,6 +60,7 @@ import { promptAction } from '@kit.ArkUI'
 
   @State likeScale: number = 1
   @State collectScale: number = 1
+  @State isFollowingAuthor: boolean = false
 
   toggleLike(): void {
     if (api.isConnected()) {
@@ -109,10 +113,15 @@ import { promptAction } from '@kit.ArkUI'
             }.margin({ left: S_MD }).alignItems(HorizontalAlign.Start)
             .onClick(() => { router.pushUrl({ url: 'pages/UserPage', params: { userId: this.post.user.id } }) })
             Blank()
-            Button('+ 关注').fontSize(F_SM).fontColor('#FFFFFF').backgroundColor(C_PRIMARY).borderRadius(16).height(30)
+            Button(this.isFollowingAuthor ? '已关注' : '+ 关注').fontSize(F_SM)
+              .fontColor(this.isFollowingAuthor ? C_TEXT2 : '#FFFFFF')
+              .backgroundColor(this.isFollowingAuthor ? C_BG : C_PRIMARY).borderRadius(16).height(30)
               .onClick(() => {
                 let myId = UserManager.getInstance().getCurrentUser().id
-                if (api.isConnected()) api.toggleFollow(this.post.user.id, myId)
+                if (api.isConnected()) {
+                  api.toggleFollow(this.post.user.id, myId)
+                  this.isFollowingAuthor = !this.isFollowingAuthor
+                }
               })
           }.width('100%').padding(S_LG).backgroundColor(C_CARD)
 

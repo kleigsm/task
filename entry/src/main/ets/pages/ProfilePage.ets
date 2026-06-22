@@ -48,7 +48,9 @@ import router from '@ohos.router'
         Text(this.bio).fontSize(F_BODY).fontColor(C_TEXT2).margin({ top: S_MD }).width('100%')
         Row() {
           Column() { Text(this.followers.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('粉丝').fontSize(F_CAPT).fontColor(C_TEXT3) }
+            .onClick(() => { this.tab = 2 }) // Switch to following tab
           Column() { Text(this.following.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
+            .onClick(() => { this.tab = 2 }) // Switch to following tab
           Column() { Text(this.likesReceived.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('获赞').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
         }.width('100%').margin({ top: S_MD })
       }.width('100%').padding(S_LG).backgroundColor(C_CARD)

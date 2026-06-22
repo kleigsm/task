@@ -13,11 +13,38 @@
         "编程"
       ],
       "targetModel": "GPT-4",
-      "likes": 3421,
-      "likedBy": [],
-      "collects": 2890,
-      "collectedBy": [],
-      "createdAt": "2026-06-20"
+      "likes": 3422,
+      "likedBy": [
+        "u15715929"
+      ],
+      "collects": 2891,
+      "collectedBy": [
+        "u15715929"
+      ],
+      "createdAt": "2026-06-20",
+      "comments": [
+        {
+          "id": "c1782095740510",
+          "userId": "u15715929",
+          "user": {
+            "id": "u15715929",
+            "username": "user_157159",
+            "displayName": "吃绿豆方糕",
+            "avatar": "🐕",
+            "bio": "VBDog社区成员",
+            "followers": 0,
+            "following": 0,
+            "postCount": 0,
+            "level": 1,
+            "likesReceived": 0
+          },
+          "content": "OK",
+          "likes": 0,
+          "createdAt": "刚刚",
+          "replyTo": "",
+          "replies": []
+        }
+      ]
     },
     {
       "id": "p2",
@@ -153,13 +180,14 @@
       "displayName": "Prompt大师",
       "avatar": "",
       "bio": "分享优质prompt",
-      "followers": 12801,
+      "followers": 12802,
       "following": 89,
       "postCount": 5,
       "level": 9,
       "likesReceived": 52000,
       "followerIds": [
-        "test"
+        "test",
+        "u15715929"
       ]
     },
     {
@@ -193,7 +221,7 @@
       "id": "u15715929",
       "username": "user_157159",
       "displayName": "吃绿豆方糕",
-      "avatar": "🐶",
+      "avatar": "🐕",
       "bio": "VBDog社区成员",
       "followers": 0,
       "following": 0,
@@ -203,6 +231,24 @@
     }
   ],
   "notifications": [
+    {
+      "type": "comment",
+      "fromUserId": "u15715929",
+      "toUserId": "u1",
+      "postId": "p1",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782095740511"
+    },
+    {
+      "type": "like",
+      "fromUserId": "u15715929",
+      "toUserId": "u1",
+      "postId": "p1",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782095732449"
+    },
     {
       "id": "n1",
       "type": "like",
@@ -246,6 +292,22 @@
       "content": "Hi Prompt大师！对你的作品很感兴趣，想交流一下～",
       "read": false,
       "createdAt": "2026-06-22T02:28:30.509Z"
+    },
+    {
+      "id": "msg1782095746745",
+      "fromUserId": "u15715929",
+      "toUserId": "u1",
+      "content": "Hi Prompt大师！对你的作品很感兴趣，想交流一下～",
+      "read": false,
+      "createdAt": "2026-06-22T02:35:46.745Z"
+    },
+    {
+      "id": "msg1782095780158",
+      "fromUserId": "u15715929",
+      "toUserId": "u2",
+      "content": "Hi AI编程侠！对你的作品很感兴趣，想交流一下～",
+      "read": false,
+      "createdAt": "2026-06-22T02:36:20.158Z"
     }
   ]
 }
