@@ -18,9 +18,8 @@ import router from '@ohos.router'
   get u(): User { return this.userMgr.getCurrentUser() }
 
   build() {
-    let user = this.u // Always read fresh
-
     Column() {
+      let user = this.u // Read fresh inside build root
       Column() {
         Row() {
           Text(user.avatar || '🐕').fontSize(48)
