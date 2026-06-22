@@ -92,9 +92,16 @@ export class UserManager {
   }
 
   private followedIds: Set<string> = new Set()
+  private followerIds: Set<string> = new Set()
+
+  get followingCount(): number { return this.followedIds.size }
+  get followerCount(): number { return this.followerIds.size }
 
   getCurrentUser(): User {
-    return this.currentUser || MOCK_USERS[0]
+    let u = this.currentUser || MOCK_USERS[0]
+    u.following = this.followingCount
+    u.followers = this.followerCount
+    return u
   }
 
   followUser(uid: string): void { this.followedIds.add(uid) }

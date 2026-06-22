@@ -29,7 +29,7 @@
           "user": {
             "id": "u15715929",
             "username": "user_157159",
-            "displayName": "吃绿豆方糕",
+            "displayName": "吃绿豆方糕呀",
             "avatar": "🐕",
             "bio": "VBDog社区成员",
             "followers": 0,
@@ -180,14 +180,13 @@
       "displayName": "Prompt大师",
       "avatar": "",
       "bio": "分享优质prompt",
-      "followers": 12802,
+      "followers": 12801,
       "following": 89,
       "postCount": 5,
       "level": 9,
       "likesReceived": 52000,
       "followerIds": [
-        "test",
-        "u15715929"
+        "test"
       ]
     },
     {
@@ -220,7 +219,7 @@
     {
       "id": "u15715929",
       "username": "user_157159",
-      "displayName": "吃绿豆方糕",
+      "displayName": "吃绿豆方糕呀",
       "avatar": "🐕",
       "bio": "VBDog社区成员",
       "followers": 0,

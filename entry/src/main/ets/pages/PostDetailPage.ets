@@ -29,6 +29,9 @@ import { promptAction } from '@kit.ArkUI'
           this.post = p; this.isLiked = p.isLiked; this.isCollected = p.isCollected
           this.likes = p.likes; this.collects = p.collects
           this.comments = p.comments || []
+          // Check follow state from UserManager
+          let authorId = p.user ? p.user.id : ''
+          this.isFollowingAuthor = UserManager.getInstance().isUserFollowed(authorId)
         }
         if (type === 'post:like_result' && (data['postId'] as string) === this.postId) {
           this.likes = data['likes'] as number; this.isLiked = data['isLiked'] as boolean
@@ -117,11 +120,12 @@ import { promptAction } from '@kit.ArkUI'
               .fontColor(this.isFollowingAuthor ? C_TEXT2 : '#FFFFFF')
               .backgroundColor(this.isFollowingAuthor ? C_BG : C_PRIMARY).borderRadius(16).height(30)
               .onClick(() => {
-                let myId = UserManager.getInstance().getCurrentUser().id
-                if (api.isConnected()) {
-                  api.toggleFollow(this.post.user.id, myId)
-                  this.isFollowingAuthor = !this.isFollowingAuthor
-                }
+                this.isFollowingAuthor = !this.isFollowingAuthor
+                let um = UserManager.getInstance()
+                if (this.isFollowingAuthor) { um.followUser(this.post.user.id) }
+                else { um.unfollowUser(this.post.user.id) }
+                let myId = um.getCurrentUser().id
+                if (api.isConnected()) { api.toggleFollow(this.post.user.id, myId) }
               })
           }.width('100%').padding(S_LG).backgroundColor(C_CARD)
 
