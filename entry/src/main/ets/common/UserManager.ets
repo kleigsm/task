@@ -140,7 +140,8 @@ export class UserManager {
 
   private async saveFollowed(): Promise<void> {
     if (this.dataPrefs) {
-      await this.dataPrefs.put(KEY_FOLLOWED, JSON.stringify([...this.followedIds]))
+      let arr: string[] = []; this.followedIds.forEach((id: string) => { arr.push(id) })
+      await this.dataPrefs.put(KEY_FOLLOWED, JSON.stringify(arr))
       await this.dataPrefs.flush()
     }
   }
