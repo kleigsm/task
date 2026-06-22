@@ -93,7 +93,7 @@ export class UserManager {
       user.username = 'user_' + phone.substring(0, 6)
       user.displayName = nickname || '新用户'
       user.bio = 'VBDog社区成员'
-      user.followers = 0; user.following = 0; user.postCount = 0; user.level = 1; user.likesReceived = 0
+      user.followers = 568; user.following = 12; user.postCount = 0; user.level = 1; user.likesReceived = 234
       MOCK_USERS.push(user)
     }
     this.currentUser = user
