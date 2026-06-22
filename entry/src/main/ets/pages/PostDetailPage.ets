@@ -30,7 +30,7 @@ import { promptAction } from '@kit.ArkUI'
           this.post = p; this.isLiked = p.isLiked; this.isCollected = p.isCollected
           this.likes = p.likes; this.collects = p.collects
           this.comments = p.comments || []
-          this.isFollowingAuthor = UserManager.getInstance().isUserFollowed(this.post.user.id)
+          this.syncFollowState()
         }
         if (type === 'post:like_result' && (data['postId'] as string) === this.postId) {
           this.likes = data['likes'] as number; this.isLiked = data['isLiked'] as boolean
@@ -51,6 +51,7 @@ import { promptAction } from '@kit.ArkUI'
         if (p) {
           this.post = p; this.isLiked = p.isLiked; this.isCollected = p.isCollected
           this.likes = p.likes; this.collects = p.collects
+          this.syncFollowState()
           let c = MOCK_COMMENTS[this.postId]
           if (c) this.comments = [...c]
         }
@@ -63,11 +64,12 @@ import { promptAction } from '@kit.ArkUI'
   @State isFollowingAuthor: boolean = false
   @StorageLink('profileVersion') @Watch('onProfileChanged') _pv: number = 0
 
-  onProfileChanged(): void {
+  syncFollowState(): void {
     if (this.post && this.post.user) {
       this.isFollowingAuthor = UserManager.getInstance().isUserFollowed(this.post.user.id)
     }
   }
+  onProfileChanged(): void { this.syncFollowState() }
 
   toggleLike(): void {
     this.isLiked = !this.isLiked; this.likes += this.isLiked ? 1 : -1
