@@ -20,6 +20,7 @@ import { promptAction } from '@kit.ArkUI'
   private postId: string = ''
 
   aboutToAppear(): void {
+    UserManager.getInstance().onDetailPage = this
     let params = router.getParams() as Record<string, Object>
     if (params && params['postId']) {
       this.postId = params['postId'] as string
@@ -63,7 +64,7 @@ import { promptAction } from '@kit.ArkUI'
   @StorageLink('profileVersion') @Watch('onProfileChanged') _pv: number = 0
 
   onProfileChanged(): void {
-    if (this.post.user) {
+    if (this.post && this.post.user) {
       this.isFollowingAuthor = UserManager.getInstance().isUserFollowed(this.post.user.id)
     }
   }

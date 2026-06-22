@@ -16,6 +16,7 @@ export class UserManager {
   isLoggedIn: boolean = false
 
   onProfilePage: object | null = null
+  onDetailPage: object | null = null
 
   static getInstance(): UserManager {
     if (!UserManager.instance) UserManager.instance = new UserManager()
@@ -125,17 +126,14 @@ export class UserManager {
     return this.currentUser || MOCK_USERS[0]
   }
 
-  followUser(uid: string): void {
-    this.followedIds.add(uid)
-    if (this.onProfilePage && typeof (this.onProfilePage as Record<string, Function>)['refresh'] === 'function') {
-      (this.onProfilePage as Record<string, Function>)['refresh']()
-    }
+  private notifyPages(): void {
+    let pf = this.onProfilePage as Record<string, Function> | null
+    let dp = this.onDetailPage as Record<string, Function> | null
+    if (pf && typeof pf['refresh'] === 'function') pf['refresh']()
+    if (dp && typeof dp['onProfileChanged'] === 'function') dp['onProfileChanged']()
   }
-  unfollowUser(uid: string): void {
-    this.followedIds.delete(uid)
-    if (this.onProfilePage && typeof (this.onProfilePage as Record<string, Function>)['refresh'] === 'function') {
-      (this.onProfilePage as Record<string, Function>)['refresh']()
-    }
-  }
+
+  followUser(uid: string): void { this.followedIds.add(uid); this.notifyPages() }
+  unfollowUser(uid: string): void { this.followedIds.delete(uid); this.notifyPages() }
   isUserFollowed(uid: string): boolean { return this.followedIds.has(uid) }
 }
