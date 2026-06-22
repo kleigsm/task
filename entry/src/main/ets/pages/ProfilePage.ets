@@ -19,34 +19,33 @@ import router from '@ohos.router'
 
   build() {
     Column() {
-      let user = this.u // Read fresh inside build root
       Column() {
         Row() {
-          Text(user.avatar || '🐕').fontSize(48)
+          Text(this.u.avatar || '🐕').fontSize(48)
           Column() {
-            Text(user.displayName).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
-            Text('@' + user.username).fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
-            Text('Lv.' + user.level).fontSize(F_CAPT).fontColor(C_PRIMARY).fontWeight(FontWeight.Bold)
+            Text(this.u.displayName).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
+            Text('@' + this.u.username).fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
+            Text('Lv.' + this.u.level).fontSize(F_CAPT).fontColor(C_PRIMARY).fontWeight(FontWeight.Bold)
               .padding({ left: S_SM, right: S_SM, top: 2, bottom: 2 }).backgroundColor('#FFF3E0').borderRadius(8).margin({ top: 4 })
           }.layoutWeight(1).alignItems(HorizontalAlign.Start).margin({ left: S_LG })
           Text('编辑').fontSize(F_SM).fontColor(C_PRIMARY).padding({ left: S_LG, right: S_LG, top: S_SM, bottom: S_SM })
             .borderRadius(16).borderWidth(1).borderColor(C_PRIMARY)
             .onClick(() => { router.pushUrl({ url: 'pages/EditProfilePage' }) })
         }.width('100%')
-        Text(user.bio).fontSize(F_BODY).fontColor(C_TEXT2).margin({ top: S_MD }).width('100%')
+        Text(this.u.bio).fontSize(F_BODY).fontColor(C_TEXT2).margin({ top: S_MD }).width('100%')
 
         Row() {
-          Column() { Text(user.followers.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('粉丝').fontSize(F_CAPT).fontColor(C_TEXT3) }
+          Column() { Text(this.u.followers.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('粉丝').fontSize(F_CAPT).fontColor(C_TEXT3) }
             .onClick(() => { this.showFollowerList = !this.showFollowerList; this.showFollowList = false })
-          Column() { Text(user.following.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
+          Column() { Text(this.u.following.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
             .onClick(() => { this.showFollowList = !this.showFollowList; this.showFollowerList = false })
-          Column() { Text(user.likesReceived.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('获赞').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
+          Column() { Text(this.u.likesReceived.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('获赞').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
         }.width('100%').margin({ top: S_MD })
 
         if (this.showFollowList) {
           Column() {
             Text('关注的人').fontSize(F_SM).fontColor(C_TEXT3).margin({ bottom: S_SM }).width('100%')
-            ForEach(MOCK_USERS.filter((u2: User) => u2.id !== user.id), (u2: User) => {
+            ForEach(MOCK_USERS.filter((u2: User) => u2.id !== this.u.id), (u2: User) => {
               Row() {
                 Text(u2.avatar || '👤').fontSize(22).margin({ right: S_SM })
                 Column() { Text(u2.displayName).fontSize(F_BODY).fontColor(C_TEXT1); Text('Lv.' + u2.level + ' · ' + u2.followers + '粉丝').fontSize(F_CAPT).fontColor(C_TEXT3) }.layoutWeight(1).alignItems(HorizontalAlign.Start)
@@ -92,7 +91,7 @@ import router from '@ohos.router'
       } else {
         List() { ForEach(this.collected, (p: Post) => {
             ListItem() {
-              Row() { Text('⭐').fontSize(16).margin({ right: S_MD }); Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1).maxLines(1); Text(p.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3) }
+              Row() { Text('⭐').fontSize(16).margin({ right: S_MD }); Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1).maxLines(1); Text(p.this.u.displayName).fontSize(F_CAPT).fontColor(C_TEXT3) }
               .width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD })
               .onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) })
             }
