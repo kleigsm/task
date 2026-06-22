@@ -7,12 +7,13 @@ import { UserManager } from '../common/UserManager'
 import router from '@ohos.router'
 
 @Component export struct NotificationsPage {
-  @State notifications: VNotification[] = [...MOCK_NOTIFICATIONS]
+  @State notifications: VNotification[] = MOCK_NOTIFICATIONS
 
   aboutToAppear(): void {
     api.onMessage((type: string, data: Record<string, Object>) => {
       if (type === 'user:notifications' && data['notifications']) {
-        this.notifications = data['notifications'] as VNotification[]
+        let list = data['notifications'] as VNotification[]
+        if (list.length > 0) this.notifications = list
       }
     })
     if (api.isConnected()) {
