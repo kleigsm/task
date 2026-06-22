@@ -8,6 +8,7 @@ const KEY_PHONE = 'loggedInPhone'
 const KEY_DISPLAY_NAME = 'displayName'
 const KEY_BIO = 'bio'
 const KEY_AVATAR = 'avatar'
+const KEY_FOLLOWED = 'followedIds'
 
 export class UserManager {
   private static instance: UserManager | null = null
@@ -30,6 +31,10 @@ export class UserManager {
     let savedName = await this.dataPrefs.get(KEY_DISPLAY_NAME, '') as string
     let savedBio = await this.dataPrefs.get(KEY_BIO, '') as string
     let savedAvatar = await this.dataPrefs.get(KEY_AVATAR, '') as string
+    let savedFollowed = await this.dataPrefs.get(KEY_FOLLOWED, '') as string
+    if (savedFollowed) {
+      try { this.followedIds = new Set(JSON.parse(savedFollowed)) } catch (e) {}
+    }
     if (uid) {
       let u = MOCK_USERS.find((x: User) => x.id === uid)
       if (!u && phone) {
@@ -133,7 +138,13 @@ export class UserManager {
     if (dp && typeof dp['onProfileChanged'] === 'function') dp['onProfileChanged']()
   }
 
-  followUser(uid: string): void { this.followedIds.add(uid); this.notifyPages() }
-  unfollowUser(uid: string): void { this.followedIds.delete(uid); this.notifyPages() }
+  private async saveFollowed(): Promise<void> {
+    if (this.dataPrefs) {
+      await this.dataPrefs.put(KEY_FOLLOWED, JSON.stringify([...this.followedIds]))
+      await this.dataPrefs.flush()
+    }
+  }
+  followUser(uid: string): void { this.followedIds.add(uid); this.notifyPages(); this.saveFollowed() }
+  unfollowUser(uid: string): void { this.followedIds.delete(uid); this.notifyPages(); this.saveFollowed() }
   isUserFollowed(uid: string): boolean { return this.followedIds.has(uid) }
 }
