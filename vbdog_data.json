@@ -2,6 +2,22 @@
   "posts": [
     {
       "userId": "u19084716",
+      "title": "11d",
+      "content": "11d",
+      "promptText": "11d",
+      "category": "prompt",
+      "tags": [],
+      "targetModel": "通用",
+      "images": [],
+      "id": "p1782119707177",
+      "createdAt": "2026-06-22",
+      "likes": 0,
+      "likedBy": [],
+      "collects": 0,
+      "collectedBy": []
+    },
+    {
+      "userId": "u19084716",
       "title": "吃草莓方糕",
       "content": "123",
       "promptText": "123",
@@ -124,13 +140,15 @@
         "绘画"
       ],
       "targetModel": "Midjourney",
-      "likes": 5601,
+      "likes": 5602,
       "likedBy": [
-        "u15715929"
+        "u15715929",
+        "u19084716"
       ],
-      "collects": 4801,
+      "collects": 4802,
       "collectedBy": [
-        "u15715929"
+        "u15715929",
+        "u19084716"
       ],
       "createdAt": "2026-06-19"
     },
@@ -322,6 +340,33 @@
     }
   ],
   "notifications": [
+    {
+      "type": "like",
+      "fromUserId": "u19084716",
+      "toUserId": "u15715929",
+      "postId": "p1782107709600",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782119853629"
+    },
+    {
+      "type": "like",
+      "fromUserId": "u19084716",
+      "toUserId": "u3",
+      "postId": "p2",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782119638889"
+    },
+    {
+      "type": "like",
+      "fromUserId": "u19084716",
+      "toUserId": "u15715929",
+      "postId": "p1782107709600",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782119625755"
+    },
     {
       "type": "like",
       "fromUserId": "u19084716",

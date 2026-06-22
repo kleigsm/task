@@ -18,10 +18,11 @@ import { UserManager } from '../common/UserManager'
     if (!this.promptText.trim()) { promptAction.showToast({ message: '请输入Prompt内容', duration: 2000 }); return }
     this.submitting = true
     let userId = UserManager.getInstance().getCurrentUser().id
+    let postId = 'p' + Date.now()
     api.createPost(userId, this.title.trim(), this.content.trim(), this.promptText.trim(), this.category, this.tags, this.targetModel)
-    // Also add locally for immediate display
+    // Also add locally with same ID for like/collect matching
     let p = new Post()
-    p.id = 'p_local' + Date.now(); p.user = UserManager.getInstance().getCurrentUser(); p.title = this.title.trim()
+    p.id = postId; p.user = UserManager.getInstance().getCurrentUser(); p.title = this.title.trim()
     p.content = this.content.trim(); p.promptText = this.promptText.trim(); p.category = this.category
     p.tags = this.tags; p.targetModel = this.targetModel; p.likes = 0; p.collects = 0
     p.isLiked = false; p.isCollected = false; p.createdAt = '刚刚'; p.images = []
