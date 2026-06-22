@@ -58,6 +58,7 @@ export class UserManager {
       await this.dataPrefs.put(KEY_AVATAR, avatar)
       await this.dataPrefs.flush()
     }
+    this.bumpProfile()
   }
 
   async login(phone: string, nickname: string): Promise<void> {
@@ -97,11 +98,15 @@ export class UserManager {
   get followingCount(): number { return this.followedIds.size }
   get followerCount(): number { return this.followerIds.size }
 
+  private bumpProfile(): void {
+    AppStorage.setOrCreate('profileVersion', (AppStorage.get('profileVersion') as number || 0) + 1)
+  }
+
   getCurrentUser(): User {
     return this.currentUser || MOCK_USERS[0]
   }
 
-  followUser(uid: string): void { this.followedIds.add(uid) }
-  unfollowUser(uid: string): void { this.followedIds.delete(uid) }
+  followUser(uid: string): void { this.followedIds.add(uid); this.bumpProfile() }
+  unfollowUser(uid: string): void { this.followedIds.delete(uid); this.bumpProfile() }
   isUserFollowed(uid: string): boolean { return this.followedIds.has(uid) }
 }
