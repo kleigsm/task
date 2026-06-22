@@ -145,7 +145,7 @@ export class UserManager {
     return this.currentUser || MOCK_USERS[0]
   }
 
-  private notifyPages(): void {
+  notifyPages(): void {
     let pf = this.onProfilePage as Record<string, Function> | null
     let dp = this.onDetailPage as Record<string, Function> | null
     if (pf && typeof pf['refresh'] === 'function') pf['refresh']()

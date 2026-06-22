@@ -74,8 +74,8 @@ import { promptAction } from '@kit.ArkUI'
   toggleLike(): void {
     this.isLiked = !this.isLiked; this.likes += this.isLiked ? 1 : -1
     let um = UserManager.getInstance()
-    if (this.isLiked) { um.likedPostIds.add(this.postId); um.saveSets() }
-    else { um.likedPostIds.delete(this.postId); um.saveSets() }
+    if (this.isLiked) { um.likedPostIds.add(this.postId); um.saveSets(); um.notifyPages() }
+    else { um.likedPostIds.delete(this.postId); um.saveSets(); um.notifyPages() }
     if (this.isLiked && this.post.user) { um.addLike(this.post.user.id) }
     if (api.isConnected()) {
       let userId = UserManager.getInstance().getCurrentUser().id
@@ -87,8 +87,8 @@ import { promptAction } from '@kit.ArkUI'
   toggleCollect(): void {
     this.isCollected = !this.isCollected; this.collects += this.isCollected ? 1 : -1
     let um = UserManager.getInstance()
-    if (this.isCollected) { um.collectedPostIds.add(this.postId) }
-    else { um.collectedPostIds.delete(this.postId) }
+    if (this.isCollected) { um.collectedPostIds.add(this.postId); um.saveSets(); um.notifyPages() }
+    else { um.collectedPostIds.delete(this.postId); um.saveSets(); um.notifyPages() }
     if (api.isConnected()) {
       let userId = um.getCurrentUser().id
       api.toggleCollect(this.postId, userId)

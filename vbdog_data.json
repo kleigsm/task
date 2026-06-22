@@ -259,12 +259,14 @@
       "displayName": "设计小鹿",
       "avatar": "",
       "bio": "AI绘画重度用户",
-      "followers": 25600,
+      "followers": 25601,
       "following": 67,
       "postCount": 7,
       "level": 10,
       "likesReceived": 98000,
-      "followerIds": []
+      "followerIds": [
+        "u15715929"
+      ]
     },
     {
       "id": "u15715929",
@@ -280,6 +282,15 @@
     }
   ],
   "notifications": [
+    {
+      "type": "like",
+      "fromUserId": "u15715929",
+      "toUserId": "u1",
+      "postId": "p1",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782109776324"
+    },
     {
       "type": "like",
       "fromUserId": "u15715929",
