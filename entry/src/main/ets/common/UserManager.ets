@@ -58,7 +58,13 @@ export class UserManager {
     }
   }
 
+  private followedIds: Set<string> = new Set()
+
   getCurrentUser(): User {
     return this.currentUser || MOCK_USERS[0]
   }
+
+  followUser(uid: string): void { this.followedIds.add(uid) }
+  unfollowUser(uid: string): void { this.followedIds.delete(uid) }
+  isUserFollowed(uid: string): boolean { return this.followedIds.has(uid) }
 }

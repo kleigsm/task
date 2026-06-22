@@ -17,6 +17,8 @@ import { promptAction } from '@kit.ArkUI'
     this.myId = UserManager.getInstance().getCurrentUser().id
     let params = router.getParams() as Record<string, Object>
     let uid: string = params && params['userId'] ? params['userId'] as string : 'u1'
+    let um = UserManager.getInstance()
+    this.isFollowing = um.isUserFollowed(uid)
     let u = MOCK_USERS.find((x: User) => x.id === uid)
     if (u) { this.currentUser = u }
     this.userPosts = MOCK_POSTS.filter((p: Post) => p.user.id === uid)
@@ -31,8 +33,11 @@ import { promptAction } from '@kit.ArkUI'
   }
 
   toggleFollow(): void {
+    this.isFollowing = !this.isFollowing
+    if (this.isFollowing) { UserManager.getInstance().followUser(this.currentUser.id) }
+    else { UserManager.getInstance().unfollowUser(this.currentUser.id) }
     if (api.isConnected()) { api.toggleFollow(this.currentUser.id, this.myId) }
-    else { this.isFollowing = !this.isFollowing; this.currentUser.followers += this.isFollowing ? 1 : -1 }
+    this.currentUser.followers += this.isFollowing ? 1 : -1
   }
 
   sendMsg(): void {
