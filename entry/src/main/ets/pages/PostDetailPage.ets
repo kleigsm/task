@@ -60,7 +60,13 @@ import { promptAction } from '@kit.ArkUI'
   @State likeScale: number = 1
   @State collectScale: number = 1
   @State isFollowingAuthor: boolean = false
-  @StorageLink('profileVersion') _pv: number = 0
+  @StorageLink('profileVersion') @Watch('onProfileChanged') _pv: number = 0
+
+  onProfileChanged(): void {
+    if (this.post.user) {
+      this.isFollowingAuthor = UserManager.getInstance().isUserFollowed(this.post.user.id)
+    }
+  }
 
   toggleLike(): void {
     this.isLiked = !this.isLiked; this.likes += this.isLiked ? 1 : -1

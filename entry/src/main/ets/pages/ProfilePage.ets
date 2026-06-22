@@ -13,8 +13,10 @@ import { promptAction } from '@kit.ArkUI'
   @State nick: string = ''; @State bio: string = ''; @State av: string = '🐕'
   @State uname: string = ''; @State lv: number = 1
   @State fol: number = 0; @State fow: number = 0; @State lks: number = 0
-  @StorageLink('profileVersion') _ver: number = 0
+  @StorageLink('profileVersion') @Watch('onProfileChanged') _ver: number = 0
   private um: UserManager = UserManager.getInstance()
+
+  onProfileChanged(): void { this.refresh() }
   private myPosts: Post[] = MOCK_POSTS.filter((p: Post) => p.isLiked)
   private collected: Post[] = MOCK_POSTS.filter((p: Post) => p.isCollected)
 
