@@ -94,6 +94,8 @@ import { promptAction } from '@kit.ArkUI'
   }
 
   build() {
+    // _pv triggers re-render on follow change
+    let _ = this._pv
     Column() {
       Row() {
         Image($r('sys.symbol.chevron_left')).width(24).height(24).fillColor(C_TEXT1)

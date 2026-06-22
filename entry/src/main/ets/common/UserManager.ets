@@ -96,8 +96,14 @@ export class UserManager {
   private followerIds: Set<string> = new Set()
   private userLikes: Map<string, number> = new Map()
 
-  get followingCount(): number { return this.followedIds.size }
-  get followerCount(): number { return this.followerIds.size }
+  get followingCount(): number {
+    let base = this.currentUser?.following || MOCK_USERS[0].following
+    return this.followedIds.size + base
+  }
+  get followerCount(): number {
+    let base = this.currentUser?.followers || MOCK_USERS[0].followers
+    return this.followerIds.size + base
+  }
 
   private bumpProfile(): void {
     AppStorage.setOrCreate('profileVersion', (AppStorage.get('profileVersion') as number || 0) + 1)
