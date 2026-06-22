@@ -118,8 +118,10 @@
       "likedBy": [
         "u15715929"
       ],
-      "collects": 2100,
-      "collectedBy": [],
+      "collects": 2101,
+      "collectedBy": [
+        "u15715929"
+      ],
       "createdAt": "2026-06-18"
     },
     {
@@ -272,6 +274,24 @@
     }
   ],
   "notifications": [
+    {
+      "type": "like",
+      "fromUserId": "u15715929",
+      "toUserId": "u2",
+      "postId": "p3",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782109250935"
+    },
+    {
+      "type": "like",
+      "fromUserId": "u15715929",
+      "toUserId": "u1",
+      "postId": "p1",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782109241164"
+    },
     {
       "type": "like",
       "fromUserId": "u15715929",

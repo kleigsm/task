@@ -18,10 +18,12 @@ import { promptAction } from '@kit.ArkUI'
     return MOCK_POSTS.filter((p: Post) => p.user.id === uid)
   }
   private get likedPosts(): Post[] {
-    return MOCK_POSTS.filter((p: Post) => p.isLiked)
+    let ids = this.um.likedPostIds
+    return MOCK_POSTS.filter((p: Post) => ids.has(p.id))
   }
   private get collectedPosts(): Post[] {
-    return MOCK_POSTS.filter((p: Post) => p.isCollected)
+    let ids = this.um.collectedPostIds
+    return MOCK_POSTS.filter((p: Post) => ids.has(p.id))
   }
 
   aboutToAppear(): void { UserManager.getInstance().onProfilePage = this; this.refresh() }

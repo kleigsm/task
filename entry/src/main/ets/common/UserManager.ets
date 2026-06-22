@@ -106,6 +106,8 @@ export class UserManager {
   private followedIds: Set<string> = new Set()
   private followerIds: Set<string> = new Set()
   private userLikes: Map<string, number> = new Map()
+  likedPostIds: Set<string> = new Set()
+  collectedPostIds: Set<string> = new Set()
 
   get followingCount(): number {
     let base = this.currentUser?.following || 0

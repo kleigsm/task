@@ -73,9 +73,10 @@ import { promptAction } from '@kit.ArkUI'
 
   toggleLike(): void {
     this.isLiked = !this.isLiked; this.likes += this.isLiked ? 1 : -1
-    if (this.isLiked && this.post.user) {
-      UserManager.getInstance().addLike(this.post.user.id)
-    }
+    let um = UserManager.getInstance()
+    if (this.isLiked) { um.likedPostIds.add(this.postId) }
+    else { um.likedPostIds.delete(this.postId) }
+    if (this.isLiked && this.post.user) { um.addLike(this.post.user.id) }
     if (api.isConnected()) {
       let userId = UserManager.getInstance().getCurrentUser().id
       let authorId = this.post.user ? this.post.user.id : ''
@@ -84,11 +85,13 @@ import { promptAction } from '@kit.ArkUI'
     this.likeScale = 1.4; animateTo({ duration: 150, curve: Curve.EaseOut }, () => { this.likeScale = 1 })
   }
   toggleCollect(): void {
+    this.isCollected = !this.isCollected; this.collects += this.isCollected ? 1 : -1
+    let um = UserManager.getInstance()
+    if (this.isCollected) { um.collectedPostIds.add(this.postId) }
+    else { um.collectedPostIds.delete(this.postId) }
     if (api.isConnected()) {
-      let userId = UserManager.getInstance().getCurrentUser().id
+      let userId = um.getCurrentUser().id
       api.toggleCollect(this.postId, userId)
-    } else {
-      this.isCollected = !this.isCollected; this.collects += this.isCollected ? 1 : -1
     }
     this.collectScale = 1.4; animateTo({ duration: 150, curve: Curve.EaseOut }, () => { this.collectScale = 1 })
   }
