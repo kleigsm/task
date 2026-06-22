@@ -4,24 +4,29 @@ import { SearchPage } from './SearchPage'
 import { CreatePage } from './CreatePage'
 import { NotificationsPage } from './NotificationsPage'
 import { ProfilePage } from './ProfilePage'
-import { MOCK_NOTIFICATIONS } from '../common/MockData'
 import { UserManager } from '../common/UserManager'
+import { api } from '../common/ApiClient'
 import router from '@ohos.router'
 
 interface TabItem { idx: number; title: string; icon: string; badge: number }
 
 @Entry @Component struct Index {
   @State tab: number = 0
-  @State unread: number = MOCK_NOTIFICATIONS.filter(n => !n.read).length
+  @State unread: number = 0
   private userMgr: UserManager = UserManager.getInstance()
 
   aboutToAppear(): void {
-    // Init user manager and check login
     let ctx = this.getUIContext().getHostContext()
     if (ctx) {
       this.userMgr.init(ctx).then(() => {
         if (!this.userMgr.isLoggedIn) {
           setTimeout(() => { router.pushUrl({ url: 'pages/LoginPage' }) }, 300)
+        } else {
+          // Connect to bridge backend
+          api.connect('ws://localhost:3000', '')
+          api.onMessage((type: string, data: Record<string, Object>) => {
+            // Messages are handled in individual pages
+          })
         }
       })
     }

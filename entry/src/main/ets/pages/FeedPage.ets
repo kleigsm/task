@@ -2,7 +2,7 @@ import { C_PRIMARY, C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_BORDER, C_GLASS,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, R_XL, F_CAPT, F_SM, F_BODY,
   CATEGORIES, Category } from '../common/Constants'
 import { Post } from '../common/Models'
-import { MOCK_POSTS } from '../common/MockData'
+import { api } from '../common/ApiClient'
 import router from '@ohos.router'
 
 @Component struct PostCard {
@@ -60,19 +60,29 @@ import router from '@ohos.router'
 }
 
 @Component export struct FeedPage {
-  @State posts: Post[] = MOCK_POSTS
+  @State posts: Post[] = []
   @State activeCat: string = 'all'
   @State sortNew: boolean = true
   @State leftPosts: Post[] = []
   @State rightPosts: Post[] = []
 
-  aboutToAppear(): void { this.filterPosts('all') }
+  aboutToAppear(): void {
+    api.onMessage((type: string, data: Record<string, Object>) => {
+      if (type === 'post:list') {
+        let list = data['posts'] as Post[]
+        if (list) { this.posts = list; this.distributePosts(list) }
+      }
+    })
+    this.filterPosts('all')
+  }
 
   filterPosts(catId: string): void {
     this.activeCat = catId
-    let filtered = catId === 'all' ? [...MOCK_POSTS] : MOCK_POSTS.filter((p: Post) => p.category === catId)
-    if (this.sortNew) { filtered.sort((a: Post, b: Post) => b.createdAt.localeCompare(a.createdAt)) }
-    else { filtered.sort((a: Post, b: Post) => b.likes - a.likes) }
+    api.fetchPosts(catId)
+  }
+
+  distributePosts(list: Post[]): void {
+    let filtered = this.sortNew ? [...list] : [...list].sort((a: Post, b: Post) => b.likes - a.likes)
     this.leftPosts = []; this.rightPosts = []
     for (let i = 0; i < filtered.length; i++) {
       if (i % 2 === 0) this.leftPosts.push(filtered[i])
@@ -81,7 +91,7 @@ import router from '@ohos.router'
     this.posts = filtered
   }
 
-  toggleSort(): void { this.sortNew = !this.sortNew; this.filterPosts(this.activeCat) }
+  toggleSort(): void { this.sortNew = !this.sortNew; this.distributePosts(this.posts) }
 
   build() {
     Column() {
