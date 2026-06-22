@@ -107,6 +107,7 @@ import { promptAction } from '@kit.ArkUI'
               Text(this.post.user.displayName).fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
               Text('Lv.' + this.post.user.level + ' · ' + this.post.createdAt).fontSize(F_CAPT).fontColor(C_TEXT3)
             }.margin({ left: S_MD }).alignItems(HorizontalAlign.Start)
+            .onClick(() => { router.pushUrl({ url: 'pages/UserPage', params: { userId: this.post.user.id } }) })
             Blank()
             Button('+ 关注').fontSize(F_SM).fontColor('#FFFFFF').backgroundColor(C_PRIMARY).borderRadius(16).height(30)
           }.width('100%').padding(S_LG).backgroundColor(C_CARD)
