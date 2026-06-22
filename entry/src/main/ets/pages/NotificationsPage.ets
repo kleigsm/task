@@ -2,10 +2,23 @@ import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_RED, C_BORDER,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_LG, F_CAPT, F_SM, F_BODY, F_H3 } from '../common/Constants'
 import { VNotification } from '../common/Models'
 import { MOCK_NOTIFICATIONS } from '../common/MockData'
+import { api } from '../common/ApiClient'
+import { UserManager } from '../common/UserManager'
 import router from '@ohos.router'
 
 @Component export struct NotificationsPage {
   @State notifications: VNotification[] = [...MOCK_NOTIFICATIONS]
+
+  aboutToAppear(): void {
+    api.onMessage((type: string, data: Record<string, Object>) => {
+      if (type === 'user:notifications' && data['notifications']) {
+        this.notifications = data['notifications'] as VNotification[]
+      }
+    })
+    if (api.isConnected()) {
+      api.fetchNotifications(UserManager.getInstance().getCurrentUser().id)
+    }
+  }
 
   getUnread(): number { return this.notifications.filter(n => !n.read).length }
 
