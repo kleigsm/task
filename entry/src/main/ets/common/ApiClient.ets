@@ -1,15 +1,16 @@
 import webSocket from '@ohos.net.webSocket';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { Post, User, VNotification, Comment } from './Models';
 
-type MsgCallback = (type: string, data: Record<string, Object>) => void;
+export interface ApiMessage {
+  type: string
+  payload: Record<string, Object>
+}
 
-class ApiClient {
+export class ApiClient {
   private static inst: ApiClient | null = null
   private ws: webSocket.WebSocket | null = null
   private connected: boolean = false
-  private callbacks: MsgCallback[] = []
-  private pending: Array<{ type: string; payload: Record<string, Object> }> = []
+  private callbacks: Array<(type: string, data: Record<string, Object>) => void> = []
   private url: string = ''
   private token: string = ''
 
@@ -24,55 +25,75 @@ class ApiClient {
     this.url = url; this.token = token
     try {
       this.ws = webSocket.createWebSocket()
-      this.ws.on('open', () => { this.connected = true; this.flushPending(); console.info('[ApiClient] Connected') })
+      this.ws.on('open', () => { this.connected = true; console.info('[Api] Connected') })
       this.ws.on('message', (err: BusinessError, value: string | ArrayBuffer) => {
         if (err) return
         try {
-          let msg = JSON.parse(typeof value === 'string' ? value : '')
+          let msg: ApiMessage = JSON.parse(typeof value === 'string' ? value : '') as ApiMessage
           for (let cb of this.callbacks) { cb(msg.type, msg.payload) }
-        } catch (e) { console.error('[ApiClient] Parse error:', e) }
+        } catch (e) { console.error('[Api] Parse') }
       })
-      this.ws.on('close', () => { this.connected = false; console.info('[ApiClient] Closed') })
-      this.ws.on('error', (err: BusinessError) => { this.connected = false; console.error('[ApiClient] Error:', err.message) })
-      let sep = url.includes('?') ? '&' : '?'
-      this.ws.connect(url + sep + 'token=' + token, (err: BusinessError) => {
-        if (err) console.error('[ApiClient] Connect failed:', err.message)
+      this.ws.on('close', () => { this.connected = false })
+      this.ws.on('error', (err: BusinessError) => { this.connected = false })
+      let connectUrl: string = url
+      let sep: string = url.includes('?') ? '&' : '?'
+      connectUrl = url + sep + 'token=' + token
+      this.ws.connect(connectUrl, (err: BusinessError) => {
+        if (err) console.error('[Api] Connect fail: ' + err.message)
       })
-    } catch (e) { console.error('[ApiClient] Create error:', e) }
+    } catch (e) { console.error('[Api] Error') }
   }
 
-  disconnect(): void { if (this.ws) { this.ws.close({ code: 1000, reason: 'done' }); this.ws = null; this.connected = false } }
+  disconnect(): void { if (this.ws) { this.ws.close({ code: 1000, reason: '' }); this.ws = null; this.connected = false } }
 
-  onMessage(cb: MsgCallback): void { this.callbacks.push(cb) }
-
-  private send(type: string, payload: Record<string, Object>): void {
-    let data = JSON.stringify({ type, payload })
-    if (this.ws && this.connected) {
-      this.ws.send(data, (err: BusinessError) => { if (err) console.error('[ApiClient] Send error:', err.message) })
-    } else {
-      this.pending.push({ type, payload })
-    }
-  }
-
-  private flushPending(): void {
-    for (let p of this.pending) { this.send(p.type, p.payload) }
-    this.pending = []
-  }
+  onMessage(cb: (type: string, data: Record<string, Object>) => void): void { this.callbacks.push(cb) }
 
   // ── Post API ──
-  fetchPosts(category: string = 'all'): void { this.send('post:list', { category }) }
-  fetchPost(postId: string): void { this.send('post:detail', { postId }) }
+  fetchPosts(category: string): void { this._send('post:list', 'category', category) }
+  fetchPost(postId: string): void { this._send('post:detail', 'postId', postId) }
   createPost(userId: string, title: string, content: string, promptText: string, category: string, tags: string[], targetModel: string): void {
-    this.send('post:create', { userId, title, content, promptText, category, tags, targetModel })
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p['userId'] = userId; p['title'] = title; p['content'] = content; p['promptText'] = promptText
+    p['category'] = category; p['tags'] = tags; p['targetModel'] = targetModel
+    this._sendObj('post:create', p)
   }
-  toggleLike(postId: string, userId: string, authorId: string): void { this.send('post:like', { postId, userId, authorId }) }
-  toggleCollect(postId: string, userId: string): void { this.send('post:collect', { postId, userId }) }
+  toggleLike(postId: string, userId: string, authorId: string): void {
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p['postId'] = postId; p['userId'] = userId; p['authorId'] = authorId
+    this._sendObj('post:like', p)
+  }
+  toggleCollect(postId: string, userId: string): void {
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p['postId'] = postId; p['userId'] = userId
+    this._sendObj('post:collect', p)
+  }
   addComment(postId: string, userId: string, content: string, authorId: string, replyTo: string): void {
-    this.send('post:comment', { postId, userId, content, authorId, replyTo })
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p['postId'] = postId; p['userId'] = userId; p['content'] = content; p['authorId'] = authorId; p['replyTo'] = replyTo
+    this._sendObj('post:comment', p)
   }
-  login(phone: string, nickname: string): void { this.send('user:login', { phone, nickname }) }
-  fetchProfile(userId: string): void { this.send('user:profile', { userId }) }
-  fetchNotifications(userId: string): void { this.send('user:notifications', { userId }) }
+  login(phone: string, nickname: string): void {
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p['phone'] = phone; p['nickname'] = nickname
+    this._sendObj('user:login', p)
+  }
+  fetchProfile(userId: string): void { this._send('user:profile', 'userId', userId) }
+  fetchNotifications(userId: string): void { this._send('user:notifications', 'userId', userId) }
+
+  private _send(type: string, key: string, val: string): void {
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p[key] = val
+    this._sendObj(type, p)
+  }
+  private _sendObj(type: string, payload: Record<string, Object>): void {
+    let msg: ApiMessage = { type: type, payload: payload } as ApiMessage
+    let data: string = JSON.stringify(msg)
+    if (this.ws && this.connected) {
+      this.ws.send(data, (err: BusinessError) => { if (err) console.error('[Api] Send') })
+    } else {
+      setTimeout(() => { this._sendObj(type, payload) }, 500)
+    }
+  }
 }
 
-export const api = ApiClient.get()
+export const api: ApiClient = ApiClient.get()
