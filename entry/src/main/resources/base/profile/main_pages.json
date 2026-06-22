@@ -6,6 +6,7 @@
     "pages/EditProfilePage",
     "pages/CollectionPage",
     "pages/SettingsPage",
-    "pages/LoginPage"
+    "pages/LoginPage",
+    "pages/MessagesPage"
   ]
 }

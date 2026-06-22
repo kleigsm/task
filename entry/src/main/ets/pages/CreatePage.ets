@@ -2,6 +2,7 @@ import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BLUE, C_BORDER,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, F_SM, F_BODY, F_LG, F_H3,
   CATEGORIES, TARGET_MODELS, HOT_TAGS, Category, VTag } from '../common/Constants'
 import { promptAction } from '@kit.ArkUI'
+import { photoAccessHelper } from '@kit.MediaLibraryKit'
 import { api } from '../common/ApiClient'
 import { UserManager } from '../common/UserManager'
 
@@ -115,7 +116,16 @@ import { UserManager } from '../common/UserManager'
               }
               .width(72).height(72).borderRadius(R_MD).backgroundColor(C_CARD).borderWidth(1).borderColor(C_BORDER)
               .justifyContent(FlexAlign.Center).margin({ right: S_SM })
-              .onClick(() => { promptAction.showToast({ message: '模拟选择图片', duration: 1000 }) })
+              .onClick(() => {
+                try {
+                  let picker = new photoAccessHelper.PhotoViewPicker()
+                  picker.select({ MIMEType: photoAccessHelper.PhotoViewMIMETypes.IMAGE_TYPE, maxSelectNumber: 9 })
+                    .then((res: photoAccessHelper.PhotoSelectResult) => {
+                      promptAction.showToast({ message: '已选' + res.photoUris.length + '张图片', duration: 1500 })
+                    })
+                    .catch(() => { promptAction.showToast({ message: '未选择图片', duration: 1000 }) })
+                } catch (e) { promptAction.showToast({ message: '模拟器不支持选图', duration: 1000 }) }
+              })
             }
           }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
 

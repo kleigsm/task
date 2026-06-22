@@ -39,9 +39,11 @@ import { promptAction } from '@kit.ArkUI'
   }
 
   sendMsg(): void {
-    let content: string = 'Hi ' + this.currentUser.displayName + '！对你的作品很感兴趣，想交流一下～'
-    if (api.isConnected()) { api.sendMessage(this.myId, this.currentUser.id, content) }
-    else { promptAction.showToast({ message: '离线模式不支持私信', duration: 1500 }) }
+    if (api.isConnected()) {
+      router.pushUrl({ url: 'pages/MessagesPage' })
+    } else {
+      promptAction.showToast({ message: '离线模式不支持私信', duration: 1500 })
+    }
   }
 
   build() {
