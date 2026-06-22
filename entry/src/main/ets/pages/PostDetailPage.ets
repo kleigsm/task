@@ -61,12 +61,14 @@ import { promptAction } from '@kit.ArkUI'
   @StorageLink('profileVersion') _pv: number = 0
 
   toggleLike(): void {
+    this.isLiked = !this.isLiked; this.likes += this.isLiked ? 1 : -1
+    if (this.isLiked && this.post.user) {
+      UserManager.getInstance().addLike(this.post.user.id)
+    }
     if (api.isConnected()) {
       let userId = UserManager.getInstance().getCurrentUser().id
       let authorId = this.post.user ? this.post.user.id : ''
       api.toggleLike(this.postId, userId, authorId)
-    } else {
-      this.isLiked = !this.isLiked; this.likes += this.isLiked ? 1 : -1
     }
     this.likeScale = 1.4; animateTo({ duration: 150, curve: Curve.EaseOut }, () => { this.likeScale = 1 })
   }

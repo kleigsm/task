@@ -48,7 +48,7 @@ import router from '@ohos.router'
             .onClick(() => { this.showFollowerList = !this.showFollowerList; this.showFollowList = false })
           Column() { Text(this.um.followingCount.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('关注').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
             .onClick(() => { this.showFollowList = !this.showFollowList; this.showFollowerList = false })
-          Column() { Text(this.um.getCurrentUser().likesReceived.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('获赞').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
+          Column() { Text(this.um.getLikeCount(this.um.getCurrentUser().id).toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('获赞').fontSize(F_CAPT).fontColor(C_TEXT3) }.margin({ left: S_2XL })
         }.width('100%').margin({ top: S_MD })
 
         if (this.showFollowList) {
@@ -58,9 +58,11 @@ import router from '@ohos.router'
               Row() {
                 Text(u2.avatar || '👤').fontSize(22).margin({ right: S_SM })
                 Column() { Text(u2.displayName).fontSize(F_BODY).fontColor(C_TEXT1); Text('Lv.' + u2.level).fontSize(F_CAPT).fontColor(C_TEXT3) }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-                Image($r('sys.symbol.chevron_right')).width(14).height(14).fillColor(C_TEXT3)
+                Button('已关注').fontSize(11).fontColor(C_TEXT2).backgroundColor(C_BG).borderRadius(12).height(28).padding({ left: S_MD, right: S_MD })
+                  .onClick(() => {
+                    this.um.unfollowUser(u2.id); this.showFollowList = false
+                  })
               }.width('100%').padding({ top: S_SM, bottom: S_SM })
-              .onClick(() => { router.pushUrl({ url: 'pages/UserPage', params: { userId: u2.id } }) })
             }, (u2: User) => u2.id)
           }.width('100%').margin({ top: S_MD }).padding(S_MD).backgroundColor(C_BG).borderRadius(R_LG)
         }

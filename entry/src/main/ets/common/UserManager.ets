@@ -94,12 +94,21 @@ export class UserManager {
 
   private followedIds: Set<string> = new Set()
   private followerIds: Set<string> = new Set()
+  private userLikes: Map<string, number> = new Map()
 
   get followingCount(): number { return this.followedIds.size }
   get followerCount(): number { return this.followerIds.size }
 
   private bumpProfile(): void {
     AppStorage.setOrCreate('profileVersion', (AppStorage.get('profileVersion') as number || 0) + 1)
+  }
+
+  addLike(uid: string): void {
+    this.userLikes.set(uid, (this.userLikes.get(uid) || 0) + 1)
+    this.bumpProfile()
+  }
+  getLikeCount(uid: string): number {
+    return (this.userLikes.get(uid) || 0) + (MOCK_USERS.find((u: User) => u.id === uid)?.likesReceived || 0)
   }
 
   getCurrentUser(): User {
