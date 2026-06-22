@@ -79,6 +79,27 @@ export class ApiClient {
   }
   fetchProfile(userId: string): void { this._send('user:profile', 'userId', userId) }
   fetchNotifications(userId: string): void { this._send('user:notifications', 'userId', userId) }
+  toggleFollow(userId: string, myId: string): void {
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p['userId'] = userId; p['myId'] = myId
+    this._sendObj('user:follow', p)
+  }
+  updateProfile(userId: string, displayName: string, bio: string, avatar: string): void {
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p['userId'] = userId; p['displayName'] = displayName; p['bio'] = bio; p['avatar'] = avatar
+    this._sendObj('user:update_profile', p)
+  }
+  sendMessage(fromUserId: string, toUserId: string, content: string): void {
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p['fromUserId'] = fromUserId; p['toUserId'] = toUserId; p['content'] = content
+    this._sendObj('msg:send', p)
+  }
+  fetchConversations(userId: string): void { this._send('msg:conversations', 'userId', userId) }
+  fetchMessages(userId: string, otherId: string): void {
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p['userId'] = userId; p['otherId'] = otherId
+    this._sendObj('msg:messages', p)
+  }
 
   private _send(type: string, key: string, val: string): void {
     let p: Record<string, Object> = {} as Record<string, Object>

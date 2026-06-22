@@ -1,18 +1,34 @@
 import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BORDER,
   S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, F_SM, F_BODY, F_LG } from '../common/Constants'
-import { CURRENT_USER } from '../common/MockData'
+import { User } from '../common/Models'
+import { UserManager } from '../common/UserManager'
+import { api } from '../common/ApiClient'
 import router from '@ohos.router'
 import { promptAction } from '@kit.ArkUI'
 
+const AVATARS: string[] = ['🐕','🐶','🐱','🦊','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦄','🐲','🦜','🦉','🦇','🐝','🐞','🐌','🦋']
+
 @Entry @Component struct EditProfilePage {
-  @State name: string = CURRENT_USER.displayName
-  @State bio: string = CURRENT_USER.bio
-  @State username: string = CURRENT_USER.username
+  @State name: string = ''
+  @State bio: string = ''
+  @State username: string = ''
+  @State avatar: string = '🐕'
+  @State showAvatars: boolean = false
+  private userMgr: UserManager = UserManager.getInstance()
+
+  aboutToAppear(): void {
+    let user: User = this.userMgr.getCurrentUser()
+    this.name = user.displayName; this.bio = user.bio; this.username = user.username; this.avatar = user.avatar || '🐕'
+  }
 
   save(): void {
-    CURRENT_USER.displayName = this.name
-    CURRENT_USER.bio = this.bio
-    CURRENT_USER.username = this.username
+    let userId: string = this.userMgr.getCurrentUser().id
+    if (api.isConnected()) {
+      api.updateProfile(userId, this.name.trim(), this.bio.trim(), this.avatar)
+    }
+    // Also update locally
+    let user: User = this.userMgr.getCurrentUser()
+    user.displayName = this.name.trim(); user.bio = this.bio.trim(); user.avatar = this.avatar
     promptAction.showToast({ message: '保存成功', duration: 1500 })
     router.back()
   }
@@ -26,24 +42,40 @@ import { promptAction } from '@kit.ArkUI'
       }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM + 2, bottom: S_SM }).backgroundColor(C_CARD)
 
       Column() {
-        Circle({ width: 80, height: 80 }).fill('#E3F2FD')
-        Text('更换头像').fontSize(F_SM).fontColor(C_PRIMARY).margin({ top: S_MD })
-      }.width('100%').padding(S_XL).alignItems(HorizontalAlign.Center)
+        Column() {
+          Text(this.avatar).fontSize(56)
+        }.width(80).height(80).borderRadius(40)
+        .backgroundColor('#FFF3E0').justifyContent(FlexAlign.Center).margin({ top: S_XL })
+        .onClick(() => { this.showAvatars = !this.showAvatars })
+
+        Text('点击更换头像').fontSize(F_SM).fontColor(C_PRIMARY).margin({ top: S_MD })
+
+        if (this.showAvatars) {
+          Row() {
+            ForEach(AVATARS, (a: string) => {
+              Text(a).fontSize(28).padding(4)
+                .backgroundColor(this.avatar === a ? '#FFF3E0' : Color.Transparent)
+                .borderRadius(R_MD).margin(2)
+                .onClick(() => { this.avatar = a; this.showAvatars = false })
+            }, (a: string) => a)
+          }.width('100%').padding(S_LG).margin({ top: S_SM })
+        }
+      }.width('100%').alignItems(HorizontalAlign.Center)
 
       Column() {
-        Text('昵称').fontSize(F_SM).fontColor(C_TEXT2).margin({ bottom: S_SM }).width('100%')
+        Text('昵称').fontSize(F_SM).fontColor(C_TEXT3).margin({ bottom: S_SM }).width('100%')
         TextInput({ text: this.name }).fontColor(C_TEXT1).fontSize(F_BODY).backgroundColor(C_BG).borderRadius(R_MD)
           .height(44).padding({ left: S_LG }).width('100%').onChange((v: string) => { this.name = v })
       }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
 
       Column() {
-        Text('用户名').fontSize(F_SM).fontColor(C_TEXT2).margin({ bottom: S_SM }).width('100%')
+        Text('用户名').fontSize(F_SM).fontColor(C_TEXT3).margin({ bottom: S_SM }).width('100%')
         TextInput({ text: this.username }).fontColor(C_TEXT1).fontSize(F_BODY).backgroundColor(C_BG).borderRadius(R_MD)
-          .height(44).padding({ left: S_LG }).width('100%').onChange((v: string) => { this.username = v })
+          .height(44).padding({ left: S_LG }).width('100%').enabled(false)
       }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
 
       Column() {
-        Text('简介').fontSize(F_SM).fontColor(C_TEXT2).margin({ bottom: S_SM }).width('100%')
+        Text('简介').fontSize(F_SM).fontColor(C_TEXT3).margin({ bottom: S_SM }).width('100%')
         TextArea({ text: this.bio }).fontColor(C_TEXT1).fontSize(F_BODY).backgroundColor(C_BG).borderRadius(R_MD)
           .height(100).padding({ left: S_LG, top: S_MD }).width('100%').onChange((v: string) => { this.bio = v })
       }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
