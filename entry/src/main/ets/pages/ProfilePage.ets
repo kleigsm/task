@@ -68,12 +68,16 @@ import { promptAction } from '@kit.ArkUI'
             }, (u2: User) => u2.id)
           }.width('100%').margin({ top: S_MD }).padding(S_MD).backgroundColor(C_BG).borderRadius(R_LG)
         }
-        if (this.showFollowerList) {
+        if (this.showFollowerList && this.fol > 0) {
           Column() {
             Text('粉丝').fontSize(F_SM).fontColor(C_TEXT3).margin({ bottom: S_SM }).width('100%')
-            ForEach(MOCK_USERS, (u2: User) => {
+            ForEach(MOCK_USERS.filter((u2: User) => this.um.isUserFollowed(u2.id)), (u2: User) => {
               Row() { Text(u2.avatar || '👤').fontSize(22).margin({ right: S_SM }); Text(u2.displayName).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1); Image($r('sys.symbol.chevron_right')).width(14).height(14).fillColor(C_TEXT3) }.width('100%').padding({ top: S_SM, bottom: S_SM })
             }, (u2: User) => u2.id)
+          }.width('100%').margin({ top: S_MD }).padding(S_MD).backgroundColor(C_BG).borderRadius(R_LG)
+        } else if (this.showFollowerList) {
+          Column() {
+            Text('暂无粉丝').fontSize(F_BODY).fontColor(C_TEXT3).padding(S_XL).width('100%').textAlign(TextAlign.Center)
           }.width('100%').margin({ top: S_MD }).padding(S_MD).backgroundColor(C_BG).borderRadius(R_LG)
         }
       }.width('100%').padding(S_LG).backgroundColor(C_CARD)
