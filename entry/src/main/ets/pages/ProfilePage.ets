@@ -120,6 +120,11 @@ import { promptAction } from '@kit.ArkUI'
           }.layoutWeight(1).width('100%')
         }
       }
+
+      Row() {
+        Text('设置').fontSize(F_SM).fontColor(C_TEXT2).onClick(() => { router.pushUrl({ url: 'pages/SettingsPage' }) })
+        Text('收藏').fontSize(F_SM).fontColor(C_TEXT2).margin({ left: S_2XL }).onClick(() => { router.pushUrl({ url: 'pages/CollectionPage' }) })
+      }.width('100%').padding({ left: S_LG, top: S_SM, bottom: S_SM }).backgroundColor(C_CARD)
     }.width('100%').height('100%').backgroundColor(C_BG)
   }
 }
