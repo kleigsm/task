@@ -67,6 +67,8 @@ import { promptAction } from '@kit.ArkUI'
   syncFollowState(): void {
     if (this.post && this.post.user) {
       this.isFollowingAuthor = UserManager.getInstance().isUserFollowed(this.post.user.id)
+      this.isLiked = UserManager.getInstance().likedPostIds.has(this.postId)
+      this.isCollected = UserManager.getInstance().collectedPostIds.has(this.postId)
     }
   }
   onProfileChanged(): void { this.syncFollowState() }
