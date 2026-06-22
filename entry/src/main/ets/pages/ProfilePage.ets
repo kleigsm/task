@@ -32,12 +32,6 @@ import { promptAction } from '@kit.ArkUI'
   }
 
   build() {
-    // Always refresh data from UserManager on render
-    let uid = this.um.getCurrentUser().id
-    this.myPostList = MOCK_POSTS.filter((p: Post) => p.user.id === uid)
-    this.likedList = MOCK_POSTS.filter((p: Post) => this.um.likedPostIds.has(p.id))
-    this.collectedList = MOCK_POSTS.filter((p: Post) => this.um.collectedPostIds.has(p.id))
-
     Column() {
       Column() {
         Row() {
