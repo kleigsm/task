@@ -283,6 +283,15 @@
     {
       "type": "like",
       "fromUserId": "u15715929",
+      "toUserId": "u2",
+      "postId": "p3",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782109592164"
+    },
+    {
+      "type": "like",
+      "fromUserId": "u15715929",
       "toUserId": "u3",
       "postId": "p2",
       "read": false,

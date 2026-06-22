@@ -12,27 +12,23 @@ import { promptAction } from '@kit.ArkUI'
   @State uname: string = ''; @State lv: number = 1
   @State fol: number = 0; @State fow: number = 0; @State lks: number = 0
   @State showFollowList: boolean = false; @State showFollowerList: boolean = false
+  @State myPostList: Post[] = []
+  @State likedList: Post[] = []
+  @State collectedList: Post[] = []
   private um: UserManager = UserManager.getInstance()
-  private get myPosts(): Post[] {
-    let uid = this.um.getCurrentUser().id
-    return MOCK_POSTS.filter((p: Post) => p.user.id === uid)
-  }
-  private get likedPosts(): Post[] {
-    let ids = this.um.likedPostIds
-    return MOCK_POSTS.filter((p: Post) => ids.has(p.id))
-  }
-  private get collectedPosts(): Post[] {
-    let ids = this.um.collectedPostIds
-    return MOCK_POSTS.filter((p: Post) => ids.has(p.id))
-  }
 
-  aboutToAppear(): void { UserManager.getInstance().onProfilePage = this; this.refresh() }
+  aboutToAppear(): void { this.um.onProfilePage = this; this.refresh() }
 
   refresh(): void {
-    let um = UserManager.getInstance(); let u = um.getCurrentUser()
+    let u = this.um.getCurrentUser()
     this.nick = u.displayName; this.bio = u.bio; this.av = u.avatar || '🐕'
     this.uname = u.username; this.lv = u.level
-    this.fol = um.followerCount; this.fow = um.followingCount; this.lks = um.getLikeCount(u.id)
+    this.fol = this.um.followerCount; this.fow = this.um.followingCount
+    this.lks = this.um.getLikeCount(u.id)
+    let uid = u.id
+    this.myPostList = MOCK_POSTS.filter((p: Post) => p.user.id === uid)
+    this.likedList = MOCK_POSTS.filter((p: Post) => this.um.likedPostIds.has(p.id))
+    this.collectedList = MOCK_POSTS.filter((p: Post) => this.um.collectedPostIds.has(p.id))
   }
 
   build() {
@@ -51,7 +47,6 @@ import { promptAction } from '@kit.ArkUI'
             .onClick(() => { router.pushUrl({ url: 'pages/EditProfilePage' }) })
         }.width('100%')
         Text(this.bio).fontSize(F_BODY).fontColor(C_TEXT2).margin({ top: S_MD }).width('100%')
-
         Row() {
           Column() { Text(this.fol.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('粉丝').fontSize(F_CAPT).fontColor(C_TEXT3) }
             .onClick(() => { this.showFollowerList = !this.showFollowerList; this.showFollowList = false })
@@ -63,12 +58,12 @@ import { promptAction } from '@kit.ArkUI'
         if (this.showFollowList) {
           Column() {
             Text('关注的人').fontSize(F_SM).fontColor(C_TEXT3).margin({ bottom: S_SM }).width('100%')
-            ForEach(MOCK_USERS.filter((u2: User) => UserManager.getInstance().isUserFollowed(u2.id)), (u2: User) => {
+            ForEach(MOCK_USERS.filter((u2: User) => this.um.isUserFollowed(u2.id)), (u2: User) => {
               Row() {
                 Text(u2.avatar || '👤').fontSize(22).margin({ right: S_SM })
                 Column() { Text(u2.displayName).fontSize(F_BODY).fontColor(C_TEXT1); Text('Lv.' + u2.level).fontSize(F_CAPT).fontColor(C_TEXT3) }.layoutWeight(1).alignItems(HorizontalAlign.Start)
                 Button('取关').fontSize(12).fontColor('#FFFFFF').backgroundColor('#FF4757').borderRadius(14).height(30).padding({ left: S_MD, right: S_MD })
-                  .onClick(() => { UserManager.getInstance().unfollowUser(u2.id); this.refresh(); promptAction.showToast({ message: '已取关', duration: 1000 }) })
+                  .onClick(() => { this.um.unfollowUser(u2.id); this.refresh(); promptAction.showToast({ message: '已取关', duration: 1000 }) })
               }.width('100%').padding({ top: S_SM, bottom: S_SM })
             }, (u2: User) => u2.id)
           }.width('100%').margin({ top: S_MD }).padding(S_MD).backgroundColor(C_BG).borderRadius(R_LG)
@@ -94,20 +89,32 @@ import { promptAction } from '@kit.ArkUI'
       }.width('100%').backgroundColor(C_CARD)
 
       if (this.tab === 0) {
-        List() { ForEach(this.myPosts, (p: Post) => {
-            ListItem() { Row() { Column() { Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).maxLines(1).width('100%'); Text(p.likes + '赞 · ' + p.collects + '收藏').fontSize(F_CAPT).fontColor(C_TEXT3).margin({ top: 2 }) }.layoutWeight(1).alignItems(HorizontalAlign.Start); Text(p.isLiked ? '❤️' : '🤍').fontSize(20) }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD }).onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) }) }
-          }, (p: Post) => p.id)
-        }.layoutWeight(1).width('100%')
+        if (this.myPostList.length === 0) {
+          Column() { Text('暂无发布').fontSize(F_BODY).fontColor(C_TEXT3).margin({ top: 60 }) }.width('100%').layoutWeight(1)
+        } else {
+          List() { ForEach(this.myPostList, (p: Post) => {
+              ListItem() { Row() { Column() { Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).maxLines(1).width('100%'); Text(p.likes + '赞 · ' + p.collects + '收藏').fontSize(F_CAPT).fontColor(C_TEXT3).margin({ top: 2 }) }.layoutWeight(1).alignItems(HorizontalAlign.Start); Text('❤️').fontSize(20) }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD }).onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) }) }
+            }, (p: Post) => p.id)
+          }.layoutWeight(1).width('100%')
+        }
       } else if (this.tab === 1) {
-        List() { ForEach(this.likedPosts, (p: Post) => {
-            ListItem() { Row() { Text('❤️').fontSize(16).margin({ right: S_MD }); Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1).maxLines(1); Text(p.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3) }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD }).onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) }) }
-          }, (p: Post) => p.id)
-        }.layoutWeight(1).width('100%')
+        if (this.likedList.length === 0) {
+          Column() { Text('暂无喜欢').fontSize(F_BODY).fontColor(C_TEXT3).margin({ top: 60 }) }.width('100%').layoutWeight(1)
+        } else {
+          List() { ForEach(this.likedList, (p: Post) => {
+              ListItem() { Row() { Text('❤️').fontSize(16).margin({ right: S_MD }); Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1).maxLines(1); Text(p.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3) }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD }).onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) }) }
+            }, (p: Post) => p.id)
+          }.layoutWeight(1).width('100%')
+        }
       } else {
-        List() { ForEach(this.collectedPosts, (p: Post) => {
-            ListItem() { Row() { Text('⭐').fontSize(16).margin({ right: S_MD }); Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1).maxLines(1); Text(p.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3) }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD }).onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) }) }
-          }, (p: Post) => p.id)
-        }.layoutWeight(1).width('100%')
+        if (this.collectedList.length === 0) {
+          Column() { Text('暂无收藏').fontSize(F_BODY).fontColor(C_TEXT3).margin({ top: 60 }) }.width('100%').layoutWeight(1)
+        } else {
+          List() { ForEach(this.collectedList, (p: Post) => {
+              ListItem() { Row() { Text('⭐').fontSize(16).margin({ right: S_MD }); Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).layoutWeight(1).maxLines(1); Text(p.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3) }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_MD }).onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) }) }
+            }, (p: Post) => p.id)
+          }.layoutWeight(1).width('100%')
+        }
       }
     }.width('100%').height('100%').backgroundColor(C_BG)
   }
