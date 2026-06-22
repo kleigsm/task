@@ -45,7 +45,6 @@ import { promptAction } from '@kit.ArkUI'
   }
 
   build() {
-    let _ = this._pv
     Column() {
       Row() {
         Image($r('sys.symbol.chevron_left')).width(24).height(24).fillColor(C_TEXT1).onClick(() => { router.back() })
