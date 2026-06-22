@@ -4,6 +4,7 @@ import { Post, User } from '../common/Models'
 import { MOCK_POSTS, MOCK_USERS } from '../common/MockData'
 import { UserManager } from '../common/UserManager'
 import router from '@ohos.router'
+import { promptAction } from '@kit.ArkUI'
 
 @Component export struct ProfilePage {
   @State tab: number = 0
@@ -58,9 +59,10 @@ import router from '@ohos.router'
               Row() {
                 Text(u2.avatar || '👤').fontSize(22).margin({ right: S_SM })
                 Column() { Text(u2.displayName).fontSize(F_BODY).fontColor(C_TEXT1); Text('Lv.' + u2.level).fontSize(F_CAPT).fontColor(C_TEXT3) }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-                Button('已关注').fontSize(11).fontColor(C_TEXT2).backgroundColor(C_BG).borderRadius(12).height(28).padding({ left: S_MD, right: S_MD })
+                Button('取关').fontSize(12).fontColor('#FFFFFF').backgroundColor('#FF4757').borderRadius(14).height(30).padding({ left: S_MD, right: S_MD })
                   .onClick(() => {
-                    this.um.unfollowUser(u2.id); this.showFollowList = false
+                    this.um.unfollowUser(u2.id)
+                    promptAction.showToast({ message: '已取消关注', duration: 1500 })
                   })
               }.width('100%').padding({ top: S_SM, bottom: S_SM })
             }, (u2: User) => u2.id)
