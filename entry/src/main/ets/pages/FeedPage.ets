@@ -122,8 +122,7 @@ import router from '@ohos.router'
           .onClick(() => { this.toggleSort() })
       }.width('100%').padding({ top: S_SM, bottom: S_SM }).backgroundColor(C_CARD)
 
-      Refresh({ refreshing: $$this.isRefreshing }) {
-        Row() {
+      Row() {
           List() {
           ForEach(this.leftPosts, (post: Post) => {
             ListItem() { PostCard({ post: post }) }.margin({ bottom: S_SM })
@@ -137,7 +136,6 @@ import router from '@ohos.router'
         }.layoutWeight(1).padding({ left: S_XS, right: S_MD })
       }.layoutWeight(1).width('100%').padding({ top: S_SM })
     }
-    .onRefreshing(() => { this.isRefreshing = true; setTimeout(() => { this.filterPosts(this.activeCat); this.isRefreshing = false }, 800) })
     .width('100%').height('100%').backgroundColor(C_BG)
   }
 }

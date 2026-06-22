@@ -5,13 +5,26 @@ import { api } from '../common/ApiClient'
 import router from '@ohos.router'
 import { promptAction } from '@kit.ArkUI'
 
-interface ConvItem { userId: string; displayName: string; avatar: string; lastMsg: string; time: string; unread: number }
+class ConvItem {
+  userId: string = ''
+  displayName: string = ''
+  avatar: string = ''
+  lastMsg: string = ''
+  time: string = ''
+  unread: number = 0
+}
+
+class ChatMsg {
+  fromUserId: string = ''
+  content: string = ''
+  createdAt: string = ''
+}
 
 @Entry @Component struct MessagesPage {
   @State conversations: ConvItem[] = []
   @State chatWith: string = ''
   @State chatName: string = ''
-  @State messages: Array<{ fromUserId: string; content: string; createdAt: string }> = []
+  @State messages: ChatMsg[] = []
   @State inputText: string = ''
   private myId: string = UserManager.getInstance().getCurrentUser().id
   private scroller: Scroller = new Scroller()
@@ -22,12 +35,16 @@ interface ConvItem { userId: string; displayName: string; avatar: string; lastMs
         this.conversations = data['conversations'] as ConvItem[]
       }
       if (type === 'msg:messages' && data['messages']) {
-        this.messages = data['messages'] as Array<{ fromUserId: string; content: string; createdAt: string }>
+        this.messages = data['messages'] as ChatMsg[]
         setTimeout(() => { this.scroller.scrollEdge(Edge.Bottom) }, 100)
       }
       if (type === 'msg:sent' && data['message']) {
         let m = data['message'] as Record<string, Object>
-        this.messages.push({ fromUserId: this.myId, content: m['content'] as string, createdAt: '刚刚' })
+        let cm = new ChatMsg()
+        cm.fromUserId = this.myId
+        cm.content = m['content'] as string
+        cm.createdAt = '刚刚'
+        this.messages.push(cm)
         setTimeout(() => { this.scroller.scrollEdge(Edge.Bottom) }, 100)
       }
     })
@@ -56,22 +73,20 @@ interface ConvItem { userId: string; displayName: string; avatar: string; lastMs
       }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM + 2, bottom: S_SM }).backgroundColor(C_CARD)
 
       if (this.chatWith) {
-        // Chat view
         List({ scroller: this.scroller }) {
-          ForEach(this.messages, (m: Record<string, Object>) => {
+          ForEach(this.messages, (m: ChatMsg) => {
             ListItem() {
               Row() {
-                if (m['fromUserId'] === this.myId) Blank()
-                Text(m['content'] as string).fontSize(F_BODY)
-                  .fontColor(m['fromUserId'] === this.myId ? '#FFFFFF' : C_TEXT1)
+                if (m.fromUserId === this.myId) Blank()
+                Text(m.content).fontSize(F_BODY)
+                  .fontColor(m.fromUserId === this.myId ? '#FFFFFF' : C_TEXT1)
                   .padding({ left: S_MD, right: S_MD, top: S_SM, bottom: S_SM }).borderRadius(16)
-                  .backgroundColor(m['fromUserId'] === this.myId ? C_PRIMARY : C_CARD)
-                  .constraintSize({ maxWidth: '75%' })
-                  .margin({ bottom: S_SM, left: S_LG, right: S_LG })
-                if (m['fromUserId'] !== this.myId) Blank()
+                  .backgroundColor(m.fromUserId === this.myId ? C_PRIMARY : C_CARD)
+                  .constraintSize({ maxWidth: '75%' }).margin({ bottom: S_SM, left: S_LG, right: S_LG })
+                if (m.fromUserId !== this.myId) Blank()
               }.width('100%')
             }
-          }, (m: Record<string, Object>, i: number) => i.toString())
+          }, (m: ChatMsg, i: number) => i.toString())
         }.layoutWeight(1).width('100%').padding({ top: S_MD })
 
         Row() {
@@ -83,7 +98,6 @@ interface ConvItem { userId: string; displayName: string; avatar: string; lastMs
             .margin({ left: S_MD }).fontWeight(FontWeight.Bold).onClick(() => { this.sendMsg() })
         }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM, bottom: S_SM }).backgroundColor(C_CARD)
       } else {
-        // Conversation list
         List() {
           if (this.conversations.length === 0) {
             ListItem() { Text('暂无消息').fontSize(F_BODY).fontColor(C_TEXT3).width('100%').textAlign(TextAlign.Center).padding(60) }
