@@ -39,7 +39,7 @@ import { promptAction } from '@kit.ArkUI'
 
   sendMsg(): void {
     if (api.isConnected()) {
-      router.pushUrl({ url: 'pages/MessagesPage' })
+      router.pushUrl({ url: 'pages/MessagesPage', params: { chatWith: this.currentUser.id, chatName: this.currentUser.displayName } })
     } else {
       promptAction.showToast({ message: '离线模式不支持私信', duration: 1500 })
     }

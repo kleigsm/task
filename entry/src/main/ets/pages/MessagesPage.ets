@@ -30,6 +30,13 @@ class ChatMsg {
   private scroller: Scroller = new Scroller()
 
   aboutToAppear(): void {
+    // Check if opened from UserPage with a specific user
+    let params = router.getParams() as Record<string, Object>
+    if (params && params['chatWith']) {
+      this.chatWith = params['chatWith'] as string
+      this.chatName = params['chatName'] as string || ''
+      if (api.isConnected()) { api.fetchMessages(this.myId, this.chatWith) }
+    }
     api.onMessage((type: string, data: Record<string, Object>) => {
       if (type === 'msg:conversations' && data['conversations']) {
         this.conversations = data['conversations'] as ConvItem[]
