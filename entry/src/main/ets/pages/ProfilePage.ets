@@ -24,7 +24,12 @@ import { promptAction } from '@kit.ArkUI'
   refresh(): void {
     let u = this.um.getCurrentUser()
     let uid = u.id
-    this.myPostList = MOCK_POSTS.filter((p: Post) => p.user.id === uid)
+    // Dedup: use a Set to filter unique posts by ID
+    let seen: Set<string> = new Set()
+    this.myPostList = MOCK_POSTS.filter((p: Post) => {
+      if (p.user.id !== uid || seen.has(p.id)) return false
+      seen.add(p.id); return true
+    })
     this.likedList = MOCK_POSTS.filter((p: Post) => this.um.likedPostIds.has(p.id))
     this.collectedList = MOCK_POSTS.filter((p: Post) => this.um.collectedPostIds.has(p.id))
     this.nick = u.displayName; this.bio = u.bio; this.av = u.avatar || '🐕'
