@@ -1,8 +1,12 @@
 import { User } from './Models'
 import { MOCK_USERS } from './MockData'
+import { preferences } from '@kit.ArkData'
+
+const PREF = 'vbdog'
 
 export class UserManager {
-  private static instance: UserManager | null = null
+  private static inst: UserManager | null = null
+  private prefs: preferences.Preferences | null = null
   currentUser: User | null = null
   isLoggedIn: boolean = false
 
@@ -15,8 +19,40 @@ export class UserManager {
   collectedPostIds: Set<string> = new Set()
 
   static getInstance(): UserManager {
-    if (!UserManager.instance) UserManager.instance = new UserManager()
-    return UserManager.instance
+    if (!UserManager.inst) UserManager.inst = new UserManager()
+    return UserManager.inst
+  }
+
+  async init(ctx: Context): Promise<void> {
+    this.prefs = await preferences.getPreferences(ctx, PREF)
+    let uid = await this.prefs.get('last', '') as string
+    if (uid) {
+      let u = MOCK_USERS.find((x: User) => x.id === uid)
+      if (!u) { u = new User(); u.id = uid; u.username = 'user'; u.displayName = '用户'; u.bio = ''; u.followers = 0; u.following = 0; u.level = 1; MOCK_USERS.push(u) }
+      this.currentUser = u; this.isLoggedIn = true
+      await this.loadSets(uid)
+    }
+  }
+
+  private key(uid: string, t: string): string { return uid + '_' + t }
+  private setToStr(s: Set<string>): string { let a: string[] = []; s.forEach((v: string) => { a.push(v) }); return JSON.stringify(a) }
+  private strToSet(str: string): Set<string> { try { return new Set(JSON.parse(str) as string[]) } catch (e) { return new Set() } }
+
+  private async loadSets(uid: string): Promise<void> {
+    if (!this.prefs) return
+    let f = await this.prefs.get(this.key(uid, 'f'), '') as string; if (f) this.followedIds = this.strToSet(f)
+    let l = await this.prefs.get(this.key(uid, 'l'), '') as string; if (l) this.likedPostIds = this.strToSet(l)
+    let c = await this.prefs.get(this.key(uid, 'c'), '') as string; if (c) this.collectedPostIds = this.strToSet(c)
+  }
+
+  private async saveSets(): Promise<void> {
+    if (!this.prefs || !this.currentUser) return
+    let uid = this.currentUser.id
+    await this.prefs.put(this.key(uid, 'f'), this.setToStr(this.followedIds))
+    await this.prefs.put(this.key(uid, 'l'), this.setToStr(this.likedPostIds))
+    await this.prefs.put(this.key(uid, 'c'), this.setToStr(this.collectedPostIds))
+    await this.prefs.put('last', uid)
+    await this.prefs.flush()
   }
 
   login(phone: string, nickname: string): void {
@@ -25,6 +61,7 @@ export class UserManager {
     let u = MOCK_USERS.find((x: User) => x.id === uid)
     if (!u) { u = new User(); u.id = uid; u.username = 'user_' + phone.substring(0, 6); u.displayName = nickname || '新用户'; u.bio = 'VBDog社区成员'; u.followers = 0; u.following = 0; u.level = 1; MOCK_USERS.push(u) }
     this.currentUser = u; this.isLoggedIn = true
+    if (this.prefs) { this.loadSets(uid) }
     this.notifyProfilePage()
   }
 
@@ -39,11 +76,10 @@ export class UserManager {
   }
 
   getCurrentUser(): User { return this.currentUser || MOCK_USERS[0] }
-
   get followingCount(): number { return this.followedIds.size }
   get followerCount(): number { return this.currentUser?.followers || 0 }
-  getLikeCount(_uid: string): number { return this.likedPostIds.size }
-  addLike(_uid: string): void {}
+  getLikeCount(_u: string): number { return this.likedPostIds.size }
+  addLike(_u: string): void {}
 
   notifyProfilePage(): void {
     let pf = this.onProfilePage as Record<string, Function> | null
@@ -51,21 +87,19 @@ export class UserManager {
     let dp = this.onDetailPage as Record<string, Function> | null
     if (dp && typeof dp['onProfileChanged'] === 'function') dp['onProfileChanged']()
   }
-
   notifyPages(): void { this.notifyProfilePage() }
 
   followUser(uid: string): void {
     this.followedIds.add(uid)
     let t = MOCK_USERS.find((u: User) => u.id === uid)
     if (t) t.followers++
-    this.notifyProfilePage()
+    this.notifyProfilePage(); this.saveSets()
   }
   unfollowUser(uid: string): void {
     this.followedIds.delete(uid)
     let t = MOCK_USERS.find((u: User) => u.id === uid)
     if (t && t.followers > 0) t.followers--
-    this.notifyProfilePage()
+    this.notifyProfilePage(); this.saveSets()
   }
   isUserFollowed(uid: string): boolean { return this.followedIds.has(uid) }
-  saveSets(): void { /* no-op without DataStore */ }
 }

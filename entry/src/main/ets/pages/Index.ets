@@ -31,7 +31,14 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
     })
     setTimeout(() => { if (api.isConnected()) api.fetchPosts('all') }, 1000)
 
-    if (!this.userMgr.isLoggedIn) {
+    let ctx = this.getUIContext().getHostContext()
+    if (ctx) {
+      this.userMgr.init(ctx).then(() => {
+        if (!this.userMgr.isLoggedIn) {
+          setTimeout(() => { router.pushUrl({ url: 'pages/LoginPage' }) }, 300)
+        }
+      })
+    } else if (!this.userMgr.isLoggedIn) {
       setTimeout(() => { router.pushUrl({ url: 'pages/LoginPage' }) }, 300)
     }
   }
