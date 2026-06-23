@@ -77,6 +77,11 @@ export class ApiClient {
     p['phone'] = phone; p['nickname'] = nickname
     this._sendObj('user:login', p)
   }
+  deletePost(postId: string, userId: string): void {
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p['postId'] = postId; p['userId'] = userId
+    this._sendObj('post:delete', p)
+  }
   fetchMyLikes(userId: string): void { this._send('user:likes', 'userId', userId) }
   fetchMyCollects(userId: string): void { this._send('user:collects', 'userId', userId) }
   fetchMyFollows(userId: string): void { this._send('user:follows', 'userId', userId) }
