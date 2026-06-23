@@ -20,7 +20,6 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
   aboutToAppear(): void {
     // Connect to bridge immediately (always)
     api.connect('ws://localhost:3000', '')
-    // Pre-load all posts from bridge into MOCK_POSTS on startup
     api.onMessage((type: string, data: Record<string, Object>) => {
       if (type === 'post:list' && data['posts']) {
         let list = data['posts'] as Post[]
@@ -32,13 +31,8 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
     })
     setTimeout(() => { if (api.isConnected()) api.fetchPosts('all') }, 1000)
 
-    let ctx = this.getUIContext().getHostContext()
-    if (ctx) {
-      this.userMgr.init(ctx).then(() => {
-        if (!this.userMgr.isLoggedIn) {
-          setTimeout(() => { router.pushUrl({ url: 'pages/LoginPage' }) }, 300)
-        }
-      })
+    if (!this.userMgr.isLoggedIn) {
+      setTimeout(() => { router.pushUrl({ url: 'pages/LoginPage' }) }, 300)
     }
   }
   private tabs: TabItem[] = [
