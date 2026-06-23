@@ -77,6 +77,9 @@ export class ApiClient {
     p['phone'] = phone; p['nickname'] = nickname
     this._sendObj('user:login', p)
   }
+  fetchMyLikes(userId: string): void { this._send('user:likes', 'userId', userId) }
+  fetchMyCollects(userId: string): void { this._send('user:collects', 'userId', userId) }
+  fetchMyFollows(userId: string): void { this._send('user:follows', 'userId', userId) }
   fetchProfile(userId: string): void { this._send('user:profile', 'userId', userId) }
   fetchNotifications(userId: string): void { this._send('user:notifications', 'userId', userId) }
   toggleFollow(userId: string, myId: string): void {

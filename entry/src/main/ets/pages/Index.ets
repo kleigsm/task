@@ -21,6 +21,22 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
     // Connect to bridge immediately (always)
     api.connect('ws://localhost:3000', '')
     api.onMessage((type: string, data: Record<string, Object>) => {
+      // Sync user's likes/collects/follows from Bridge
+      if (type === 'user:likes' && data['postIds']) {
+        let ids = data['postIds'] as string[]
+        ids.forEach((id: string) => { this.userMgr.likedPostIds.add(id) })
+        this.userMgr.notifyProfilePage(); this.userMgr.saveSets()
+      }
+      if (type === 'user:collects' && data['postIds']) {
+        let ids = data['postIds'] as string[]
+        ids.forEach((id: string) => { this.userMgr.collectedPostIds.add(id) })
+        this.userMgr.notifyProfilePage(); this.userMgr.saveSets()
+      }
+      if (type === 'user:follows' && data['followingIds']) {
+        let ids = data['followingIds'] as string[]
+        ids.forEach((id: string) => { this.userMgr.followedIds.add(id) })
+        this.userMgr.notifyProfilePage(); this.userMgr.saveSets()
+      }
       if (type === 'post:list' && data['posts']) {
         let list = data['posts'] as Post[]
         for (let bp of list) {
