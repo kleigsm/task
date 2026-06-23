@@ -3,28 +3,12 @@ import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BORDER, C_DARK,
 import { promptAction } from '@kit.ArkUI'
 import router from '@ohos.router'
 import { UserManager } from '../common/UserManager'
-import { api } from '../common/ApiClient'
-
 @Entry @Component struct LoginPage {
   @State phone: string = ''
   @State code: string = ''
   @State isRegister: boolean = false
   @State nickname: string = ''
   private userMgr: UserManager = UserManager.getInstance()
-
-  aboutToAppear(): void {
-    api.onMessage((type: string, data: Record<string, Object>) => {
-      if (type === 'user:login_result' && data['user']) {
-        let user = data['user'] as Record<string, Object>
-        let name = user['displayName'] as string || '新用户'
-        // Save to local UserManager
-        this.userMgr.login(this.phone.trim(), name).then(() => {
-          promptAction.showToast({ message: this.isRegister ? '注册成功！🐕' : '登录成功！🐕', duration: 1500 })
-          setTimeout(() => { router.back() }, 600)
-        })
-      }
-    })
-  }
 
   login(): void {
     if (this.phone.trim().length < 11) {
@@ -36,15 +20,10 @@ import { api } from '../common/ApiClient'
       return
     }
     let name = this.isRegister ? this.nickname.trim() : ''
-    if (api.isConnected()) {
-      api.login(this.phone.trim(), name)
-    } else {
-      // Offline: use local UserManager
-      this.userMgr.login(this.phone.trim(), name).then(() => {
-        promptAction.showToast({ message: this.isRegister ? '离线注册成功' : '离线登录成功', duration: 1500 })
-        setTimeout(() => { router.back() }, 600)
-      })
-    }
+    this.userMgr.login(this.phone.trim(), name).then(() => {
+      promptAction.showToast({ message: this.isRegister ? '注册成功！🐕' : '登录成功！🐕', duration: 1500 })
+      setTimeout(() => { router.back() }, 600)
+    })
   }
 
   build() {
