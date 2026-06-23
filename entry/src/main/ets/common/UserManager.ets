@@ -60,11 +60,17 @@ export class UserManager {
     await this.prefs.flush()
   }
 
-  login(phone: string, nickname: string): void {
+  async login(phone: string, nickname: string): Promise<void> {
     let uid = 'u' + phone.substring(0, 8)
     this.followedIds = new Set(); this.likedPostIds = new Set(); this.collectedPostIds = new Set()
     let u = MOCK_USERS.find((x: User) => x.id === uid)
     if (!u) { u = new User(); u.id = uid; u.username = 'user_' + phone.substring(0, 6); u.displayName = nickname || '新用户'; u.bio = 'VBDog社区成员'; u.followers = 0; u.following = 0; u.level = 1; MOCK_USERS.push(u) }
+    // Restore saved profile if exists
+    if (this.prefs) {
+      let sn = await this.prefs.get(uid + '_name', '') as string; if (sn) u.displayName = sn
+      let sb = await this.prefs.get(uid + '_bio', '') as string; if (sb) u.bio = sb
+      let sa = await this.prefs.get(uid + '_av', '') as string; if (sa) u.avatar = sa
+    }
     this.currentUser = u; this.isLoggedIn = true
     // Fetch from Bridge FIRST (primary source), then fall back to local cache
     if (api.isConnected()) {
