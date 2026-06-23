@@ -134,21 +134,6 @@ import router from '@ohos.router'
           .onClick(() => { this.toggleSort() })
       }.width('100%').padding({ top: S_SM, bottom: S_SM }).backgroundColor(C_CARD)
 
-      Scroll() {
-        Row() {
-          ForEach(MOCK_POSTS.slice(0, 3), (p: Post) => {
-            Column() {
-              Text(p.category === 'prompt' ? '💬' : p.category === 'skill' ? '🛠' : p.category === 'vibe' ? '⚡' : '📖').fontSize(24)
-              Text(p.title).fontSize(F_SM).fontColor('#FFFFFF').fontWeight(FontWeight.Bold).maxLines(1).width('90%').textAlign(TextAlign.Center)
-            }
-            .width(200).height(80).borderRadius(R_LG).justifyContent(FlexAlign.Center).margin({ right: S_SM })
-            .linearGradient({ direction: GradientDirection.Right, colors: [[p.category === 'prompt' ? '#667eea' : p.category === 'skill' ? '#f093fb' : p.category === 'vibe' ? '#4facfe' : '#fa709a', 0], [p.category === 'prompt' ? '#764ba2' : p.category === 'skill' ? '#f5576c' : p.category === 'vibe' ? '#00f2fe' : '#fee140', 1]] })
-            .onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) })
-          }, (p: Post) => p.id)
-        }.padding({ left: S_LG })
-      }.scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off)
-      .width('100%').padding({ top: S_SM, bottom: S_SM }).backgroundColor(C_CARD)
-
       Row() {
           List() {
           ForEach(this.leftPosts, (post: Post) => {
