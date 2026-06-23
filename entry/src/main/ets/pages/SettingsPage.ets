@@ -38,10 +38,7 @@ import { UserManager } from '../common/UserManager'
 
       Button('切换账号').fontSize(F_BODY).fontColor(C_PRIMARY).backgroundColor(C_CARD).borderRadius(22)
         .borderWidth(1).borderColor(C_PRIMARY).height(44).width('80%').margin({ top: S_LG })
-        .onClick(() => {
-          let mgr = UserManager.getInstance()
-          mgr.switchAccount().then(() => { router.pushUrl({ url: 'pages/LoginPage' }) })
-        })
+        .onClick(() => { router.pushUrl({ url: 'pages/LoginPage' }) })
       Button('退出登录').fontSize(F_BODY).fontColor(C_TEXT3).backgroundColor(C_BG).borderRadius(22)
         .height(44).width('80%').margin({ top: S_MD })
         .onClick(() => {
