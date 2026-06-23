@@ -1,5 +1,5 @@
 import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY, C_BLUE, C_BORDER,
-  S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, F_SM, F_BODY, F_LG, F_H3,
+  S_XS, S_SM, S_MD, S_LG, S_XL, R_MD, R_LG, F_CAPT, F_SM, F_BODY, F_LG, F_H3,
   CATEGORIES, TARGET_MODELS, HOT_TAGS, Category, VTag } from '../common/Constants'
 import { promptAction } from '@kit.ArkUI'
 import { photoAccessHelper } from '@kit.MediaLibraryKit'
@@ -65,6 +65,8 @@ import { UserManager } from '../common/UserManager'
             .borderRadius(R_MD).padding({ left: S_LG, right: S_LG }).height(52).width('100%')
             .onChange((v: string) => { this.title = v })
             .margin({ left: S_LG, right: S_LG, top: S_LG })
+          Text(this.title.length + '/50').fontSize(F_CAPT).fontColor(this.title.length > 50 ? '#FF4757' : C_TEXT3)
+            .width('100%').textAlign(TextAlign.End).padding({ right: S_LG, top: S_XS })
 
           // Content description
           TextArea({ placeholder: '介绍一下你的作品：使用场景、效果、心得...', text: this.content })
@@ -82,6 +84,8 @@ import { UserManager } from '../common/UserManager'
               .padding(12).height(160).width('100%')
               .onChange((v: string) => { this.promptText = v })
           }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
+          Text('Prompt字数: ' + this.promptText.length).fontSize(F_CAPT).fontColor(C_TEXT3)
+            .width('100%').textAlign(TextAlign.End).padding({ right: S_LG, top: S_XS })
 
           // Category
           Column() {
