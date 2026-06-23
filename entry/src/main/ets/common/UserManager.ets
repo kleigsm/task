@@ -30,6 +30,10 @@ export class UserManager {
     if (uid) {
       let u = MOCK_USERS.find((x: User) => x.id === uid)
       if (!u) { u = new User(); u.id = uid; u.username = 'user'; u.displayName = '用户'; u.bio = ''; u.followers = 0; u.following = 0; u.level = 1; MOCK_USERS.push(u) }
+      // Restore profile
+      let n = await this.prefs!.get(uid + '_name', '') as string; if (n) u.displayName = n
+      let b = await this.prefs!.get(uid + '_bio', '') as string; if (b) u.bio = b
+      let a = await this.prefs!.get(uid + '_av', '') as string; if (a) u.avatar = a
       this.currentUser = u; this.isLoggedIn = true
       await this.loadSets(uid)
     }
@@ -80,6 +84,13 @@ export class UserManager {
 
   saveProfile(name: string, bio: string, avatar: string): void {
     if (this.currentUser) { this.currentUser.displayName = name; this.currentUser.bio = bio; this.currentUser.avatar = avatar }
+    if (this.prefs && this.currentUser) {
+      let uid = this.currentUser.id
+      this.prefs.put(uid + '_name', name)
+      this.prefs.put(uid + '_bio', bio)
+      this.prefs.put(uid + '_av', avatar)
+      this.prefs.flush()
+    }
     this.notifyProfilePage()
   }
 
