@@ -35,7 +35,6 @@ import { promptAction } from '@kit.ArkUI'
     if (f) { um.unfollowUser(this.currentUser.id) }
     else { um.followUser(this.currentUser.id) }
     if (api.isConnected()) { api.toggleFollow(this.currentUser.id, this.myId) }
-    this.currentUser.followers += f ? -1 : 1
   }
 
   sendMsg(): void {
