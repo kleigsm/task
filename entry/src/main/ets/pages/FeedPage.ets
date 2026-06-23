@@ -27,17 +27,26 @@ import router from '@ohos.router'
 
   build() {
     Column() {
-      Column() {
-        Text(this.post.category === 'prompt' ? '💬' : this.post.category === 'skill' ? '🛠' :
-          this.post.category === 'vibe' ? '⚡' : this.post.category === 'tutorial' ? '📖' : '🔧')
-          .fontSize(36)
+      Stack() {
+        Column() {
+          Text(this.post.category === 'prompt' ? '💬' : this.post.category === 'skill' ? '🛠' :
+            this.post.category === 'vibe' ? '⚡' : this.post.category === 'tutorial' ? '📖' : '🔧')
+            .fontSize(36)
+        }
+        .width('100%').height(120).borderRadius({ topLeft: R_LG, topRight: R_LG })
+        .linearGradient({ direction: GradientDirection.Top, colors: [
+          [this.getCatGradient(this.post.category)[0], 0],
+          [this.getCatGradient(this.post.category)[1], 1]
+        ]})
+        .justifyContent(FlexAlign.Center)
+
+        if (this.post.likes > 5000) {
+          Text('🔥 热门').fontSize(9).fontColor('#FFFFFF').fontWeight(FontWeight.Bold)
+            .padding({ left: S_SM, right: S_SM, top: 2, bottom: 2 })
+            .backgroundColor('#FF4757').borderRadius(8)
+            .position({ x: '60%', y: 8 })
+        }
       }
-      .width('100%').height(120).borderRadius({ topLeft: R_LG, topRight: R_LG })
-      .linearGradient({ direction: GradientDirection.Top, colors: [
-        [this.getCatGradient(this.post.category)[0], 0],
-        [this.getCatGradient(this.post.category)[1], 1]
-      ]})
-      .justifyContent(FlexAlign.Center)
 
       Column() {
         Text(this.post.title).fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
