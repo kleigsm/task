@@ -111,6 +111,7 @@ export class UserManager {
 
   get followingCount(): number { return this.followedIds.size }
   get followerCount(): number { return this.currentUser?.followers || 0 }
+  addLike(_uid: string): void {} // no-op for simplicity
   getLikeCount(_uid: string): number { return 0 }
 
   getCurrentUser(): User { return this.currentUser || MOCK_USERS[0] }
