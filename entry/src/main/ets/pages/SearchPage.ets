@@ -11,6 +11,19 @@ import { preferences } from '@kit.ArkData'
   @State results: Post[] = []
   @State history: string[] = [...MOCK_SEARCH_HISTORY]
   @State showResults: boolean = false
+  private prefs: preferences.Preferences | null = null
+
+  aboutToAppear(): void {
+    let ctx = this.getUIContext().getHostContext()
+    if (ctx) {
+      preferences.getPreferences(ctx, 'vbdog_search').then(p => {
+        this.prefs = p
+        p.get('history', '').then((v: preferences.ValueType) => {
+          let s = v as string; if (s) { try { this.history = JSON.parse(s) as string[] } catch (e) {} }
+        })
+      })
+    }
+  }
 
   doSearch(q: string): void {
     if (!q.trim()) return
@@ -18,10 +31,11 @@ import { preferences } from '@kit.ArkData'
     this.results = MOCK_POSTS.filter(p =>
       p.title.includes(q) || p.content.includes(q) || p.tags.some(t => t.includes(q))
     )
-    if (!this.history.includes(q)) { this.history = [q, ...this.history].slice(0, 10) }
+    if (!this.history.includes(q)) { this.history = [q, ...this.history].slice(0, 10); this.saveHistory() }
   }
 
-  clearHistory(): void { this.history = [] }
+  clearHistory(): void { this.history = []; this.saveHistory() }
+  saveHistory(): void { if (this.prefs) this.prefs.put('history', JSON.stringify(this.history)) }
 
   build() {
     Column() {
