@@ -87,7 +87,7 @@ import { promptAction } from '@kit.ArkUI'
       let authorId = this.post.user ? this.post.user.id : ''
       api.toggleLike(this.postId, userId, authorId)
     }
-    this.likeScale = 1.4; animateTo({ duration: 150, curve: Curve.EaseOut }, () => { this.likeScale = 1 })
+    this.likeScale = 1.8; animateTo({ duration: 200, curve: Curve.EaseOut }, () => { this.likeScale = 1 })
   }
   toggleCollect(): void {
     this.isCollected = !this.isCollected; this.collects += this.isCollected ? 1 : -1
@@ -98,7 +98,7 @@ import { promptAction } from '@kit.ArkUI'
       let userId = um.getCurrentUser().id
       api.toggleCollect(this.postId, userId)
     }
-    this.collectScale = 1.4; animateTo({ duration: 150, curve: Curve.EaseOut }, () => { this.collectScale = 1 })
+    this.collectScale = 1.8; animateTo({ duration: 200, curve: Curve.EaseOut }, () => { this.collectScale = 1 })
   }
   copyPrompt(): void {
     pasteboard.getSystemPasteboard().setData(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, this.post.promptText))
