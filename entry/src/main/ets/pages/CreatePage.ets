@@ -7,11 +7,37 @@ import { Post } from '../common/Models'
 import { MOCK_POSTS } from '../common/MockData'
 import { api } from '../common/ApiClient'
 import { UserManager } from '../common/UserManager'
+import { preferences } from '@kit.ArkData'
 
 @Component export struct CreatePage {
   @State title: string = ''; @State content: string = ''; @State promptText: string = ''; @State category: string = 'prompt'
   @State targetModel: string = '通用'; @State tags: string[] = []; @State submitting: boolean = false
   onCreated?: () => void
+  @State draftSaved: boolean = false
+  private prefs: preferences.Preferences | null = null
+  private saveTimer: number | null = null
+
+  aboutToAppear(): void {
+    let ctx = this.getUIContext().getHostContext()
+    if (ctx) {
+      preferences.getPreferences(ctx, 'vbdog_draft').then(p => {
+        this.prefs = p
+        p.get('title', '').then((v: preferences.ValueType) => { let s = v as string; if (s) this.title = s })
+        p.get('content', '').then((v: preferences.ValueType) => { let s = v as string; if (s) this.content = s })
+        p.get('prompt', '').then((v: preferences.ValueType) => { let s = v as string; if (s) this.promptText = s })
+      })
+    }
+    this.saveTimer = setInterval(() => { this.saveDraft() }, 10000)
+  }
+  aboutToDisappear(): void { if (this.saveTimer) clearInterval(this.saveTimer) }
+  saveDraft(): void {
+    if (!this.title && !this.promptText) return
+    if (this.prefs) {
+      this.prefs.put('title', this.title); this.prefs.put('content', this.content); this.prefs.put('prompt', this.promptText)
+      this.draftSaved = true; setTimeout(() => { this.draftSaved = false }, 2000)
+    }
+  }
+  clearDraft(): void { if (this.prefs) { this.prefs.put('title', ''); this.prefs.put('content', ''); this.prefs.put('prompt', '') } }
 
   submit(): void {
     if (!this.title.trim()) { promptAction.showToast({ message: '请输入标题', duration: 2000 }); return }
@@ -37,6 +63,7 @@ import { UserManager } from '../common/UserManager'
     }
     setTimeout(() => { this.submitting = false; promptAction.showToast({ message: '发布成功！🎉', duration: 2000 })
       this.title = ''; this.content = ''; this.promptText = ''; this.tags = []
+      this.clearDraft()
       if (this.onCreated) this.onCreated()
     }, 300)
   }
@@ -55,6 +82,9 @@ import { UserManager } from '../common/UserManager'
           .backgroundColor(C_PRIMARY).borderRadius(20).height(36).padding({ left: S_XL, right: S_XL })
           .enabled(!this.submitting && this.title.trim().length > 0)
           .onClick(() => { this.submit() })
+        if (this.draftSaved) {
+          Text('✓ 已自动保存').fontSize(F_CAPT).fontColor(C_TEXT3)
+        }
       }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM + 2, bottom: S_SM }).backgroundColor(C_CARD)
 
       Scroll() {
