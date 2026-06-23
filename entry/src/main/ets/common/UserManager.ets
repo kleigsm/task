@@ -62,12 +62,13 @@ export class UserManager {
     let u = MOCK_USERS.find((x: User) => x.id === uid)
     if (!u) { u = new User(); u.id = uid; u.username = 'user_' + phone.substring(0, 6); u.displayName = nickname || '新用户'; u.bio = 'VBDog社区成员'; u.followers = 0; u.following = 0; u.level = 1; MOCK_USERS.push(u) }
     this.currentUser = u; this.isLoggedIn = true
-    if (this.prefs) { this.loadSets(uid) }
-    // Fetch from Bridge for cross-device sync
+    // Fetch from Bridge FIRST (primary source), then fall back to local cache
     if (api.isConnected()) {
       api.fetchMyLikes(uid)
       api.fetchMyCollects(uid)
       api.fetchMyFollows(uid)
+    } else if (this.prefs) {
+      this.loadSets(uid) // Only use local cache if bridge not available
     }
     this.notifyProfilePage()
   }
