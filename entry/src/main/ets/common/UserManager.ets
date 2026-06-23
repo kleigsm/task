@@ -18,6 +18,8 @@ export class UserManager {
   followedIds: Set<string> = new Set()
   likedPostIds: Set<string> = new Set()
   collectedPostIds: Set<string> = new Set()
+  // Track followers for each user: userId → Set of follower IDs
+  followersOf: Map<string, Set<string>> = new Map()
 
   static getInstance(): UserManager {
     if (!UserManager.inst) UserManager.inst = new UserManager()
@@ -116,15 +118,30 @@ export class UserManager {
 
   followUser(uid: string): void {
     this.followedIds.add(uid)
+    // Track who follows whom: add current user to target's follower list
+    if (this.currentUser) {
+      let myId = this.currentUser.id
+      if (!this.followersOf.has(uid)) this.followersOf.set(uid, new Set())
+      this.followersOf.get(uid)!.add(myId)
+    }
     let t = MOCK_USERS.find((u: User) => u.id === uid)
     if (t) t.followers++
     this.notifyProfilePage(); this.saveSets()
   }
   unfollowUser(uid: string): void {
     this.followedIds.delete(uid)
+    if (this.currentUser) {
+      let myId = this.currentUser.id
+      let set = this.followersOf.get(uid)
+      if (set) set.delete(myId)
+    }
     let t = MOCK_USERS.find((u: User) => u.id === uid)
     if (t && t.followers > 0) t.followers--
     this.notifyProfilePage(); this.saveSets()
+  }
+  // Get follower IDs for a specific user
+  getFollowerIds(uid: string): Set<string> {
+    return this.followersOf.get(uid) || new Set()
   }
   isUserFollowed(uid: string): boolean { return this.followedIds.has(uid) }
 }
