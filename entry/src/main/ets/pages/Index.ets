@@ -4,6 +4,8 @@ import { SearchPage } from './SearchPage'
 import { CreatePage } from './CreatePage'
 import { NotificationsPage } from './NotificationsPage'
 import { ProfilePage } from './ProfilePage'
+import { Post } from '../common/Models'
+import { MOCK_POSTS } from '../common/MockData'
 import { UserManager } from '../common/UserManager'
 import { api } from '../common/ApiClient'
 import router from '@ohos.router'
@@ -18,6 +20,17 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
   aboutToAppear(): void {
     // Connect to bridge immediately (always)
     api.connect('ws://localhost:3000', '')
+    // Pre-load all posts from bridge into MOCK_POSTS on startup
+    api.onMessage((type: string, data: Record<string, Object>) => {
+      if (type === 'post:list' && data['posts']) {
+        let list = data['posts'] as Post[]
+        for (let bp of list) {
+          let ex = MOCK_POSTS.findIndex((p: Post) => p.id === bp.id)
+          if (ex > -1) { MOCK_POSTS[ex] = bp } else { MOCK_POSTS.unshift(bp) }
+        }
+      }
+    })
+    setTimeout(() => { if (api.isConnected()) api.fetchPosts('all') }, 1000)
 
     let ctx = this.getUIContext().getHostContext()
     if (ctx) {
