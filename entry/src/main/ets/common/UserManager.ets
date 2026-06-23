@@ -45,7 +45,7 @@ export class UserManager {
     let c = await this.prefs.get(this.key(uid, 'c'), '') as string; if (c) this.collectedPostIds = this.strToSet(c)
   }
 
-  private async saveSets(): Promise<void> {
+  async saveSets(): Promise<void> {
     if (!this.prefs || !this.currentUser) return
     let uid = this.currentUser.id
     await this.prefs.put(this.key(uid, 'f'), this.setToStr(this.followedIds))
