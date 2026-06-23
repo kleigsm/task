@@ -51,10 +51,16 @@
       "images": [],
       "id": "p1782118041890",
       "createdAt": "2026-06-22",
-      "likes": 0,
-      "likedBy": [],
-      "collects": 0,
-      "collectedBy": []
+      "likes": 2,
+      "likedBy": [
+        "u15715929",
+        "u19084716"
+      ],
+      "collects": 2,
+      "collectedBy": [
+        "u15715929",
+        "u19084716"
+      ]
     },
     {
       "userId": "u15715929",
@@ -95,10 +101,14 @@
       "images": [],
       "id": "p1782107709600",
       "createdAt": "2026-06-22",
-      "likes": 0,
-      "likedBy": [],
-      "collects": 0,
-      "collectedBy": []
+      "likes": 1,
+      "likedBy": [
+        "u15715929"
+      ],
+      "collects": 1,
+      "collectedBy": [
+        "u15715929"
+      ]
     },
     {
       "id": "p1",
@@ -358,6 +368,15 @@
     }
   ],
   "notifications": [
+    {
+      "type": "like",
+      "fromUserId": "u15715929",
+      "toUserId": "u19084716",
+      "postId": "p1782118041890",
+      "read": false,
+      "createdAt": "刚刚",
+      "id": "n1782174985124"
+    },
     {
       "type": "like",
       "fromUserId": "u19084716",

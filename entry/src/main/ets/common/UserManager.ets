@@ -155,7 +155,10 @@ export class UserManager {
   }
 
   async saveSets(): Promise<void> {
-    if (this.currentUser && this.dataPrefs) await this.saveUserData(this.currentUser.id)
+    if (this.currentUser && this.dataPrefs) {
+      await this.dataPrefs.put(KEY_LAST_USER, this.currentUser.id)
+      await this.saveUserData(this.currentUser.id)
+    }
   }
 
   followUser(uid: string): void {
