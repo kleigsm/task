@@ -41,7 +41,7 @@ import { promptAction } from '@kit.ArkUI'
         Text(APP_NAME + ' v' + APP_VERSION).fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
         Text('AI创作者的Vibe社区').fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
         Text('移动编程智能体 · 鸿蒙远程开发').fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 1 })
-      }.width('100%').padding(S_XL).alignItems(HorizontalAlign.Center).margin({ top: S_2XL })
+      }.width('100%').padding(S_XL).alignItems(HorizontalAlign.Center).margin({ top: 24 })
 
       Button('切换账号').fontSize(F_BODY).fontColor(C_PRIMARY).backgroundColor(C_CARD).borderRadius(22)
         .borderWidth(1).borderColor(C_PRIMARY).height(44).width('80%').margin({ top: S_LG })
