@@ -29,7 +29,8 @@ export class UserManager {
   }
 
   private async loadUserData(uid: string): Promise<void> {
-    let savedName = await this.dataPrefs!.get(this.k(uid, 'name'), '') as string
+    if (!this.dataPrefs) return
+    let savedName = await this.dataPrefs.get(this.k(uid, 'name'), '') as string
     let savedBio = await this.dataPrefs!.get(this.k(uid, 'bio'), '') as string
     let savedAv = await this.dataPrefs!.get(this.k(uid, 'av'), '') as string
     let phone = await this.dataPrefs!.get(this.k(uid, 'phone'), '') as string
@@ -81,18 +82,11 @@ export class UserManager {
 
   async login(phone: string, nickname: string): Promise<void> {
     let uid = 'u' + phone.substring(0, 8)
-    // Save previous user data first
-    if (this.currentUser && this.currentUser.id !== uid) await this.saveUserData()
-    // Reset sets for new user
     this.followedIds = new Set(); this.likedPostIds = new Set(); this.collectedPostIds = new Set()
-    // Load or create user
-    await this.loadUserData(uid)
-    if (!this.currentUser || this.currentUser.id !== uid) {
-      let u = MOCK_USERS.find((x: User) => x.id === uid)
-      if (!u) { u = new User(); u.id = uid; u.username = 'user_' + phone.substring(0, 6); u.displayName = nickname || '新用户'; u.bio = 'VBDog社区成员'; u.followers = 0; u.following = 0; u.postCount = 0; u.level = 1; MOCK_USERS.push(u) }
-      this.currentUser = u; this.isLoggedIn = true
-      if (this.dataPrefs) { await this.dataPrefs.put(this.k(uid, 'phone'), phone); await this.dataPrefs.put(KEY_LAST_USER, uid); await this.dataPrefs.flush() }
-    }
+    let u = MOCK_USERS.find((x: User) => x.id === uid)
+    if (!u) { u = new User(); u.id = uid; u.username = 'user_' + phone.substring(0, 6); u.displayName = nickname || '新用户'; u.bio = 'VBDog社区成员'; u.followers = 0; u.following = 0; u.postCount = 0; u.level = 1; MOCK_USERS.push(u) }
+    this.currentUser = u; this.isLoggedIn = true
+    if (this.dataPrefs) { await this.dataPrefs.put(KEY_LAST_USER, uid); await this.dataPrefs.flush() }
     this.notifyPages()
   }
 
