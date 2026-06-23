@@ -20,10 +20,9 @@ import { UserManager } from '../common/UserManager'
       return
     }
     let name = this.isRegister ? this.nickname.trim() : ''
-    this.userMgr.login(this.phone.trim(), name).then(() => {
-      promptAction.showToast({ message: this.isRegister ? '注册成功！🐕' : '登录成功！🐕', duration: 1500 })
-      setTimeout(() => { router.back() }, 600)
-    })
+    this.userMgr.login(this.phone.trim(), name)
+    promptAction.showToast({ message: this.isRegister ? '注册成功！🐕' : '登录成功！🐕', duration: 1500 })
+    setTimeout(() => { router.back() }, 600)
   }
 
   build() {
