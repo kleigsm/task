@@ -49,11 +49,15 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
     let ctx = this.getUIContext().getHostContext()
     if (ctx) {
       // Read token from Agent's shared preferences, then connect
-      preferences.getPreferences(ctx, 'coderemote_settings').then(p => {
-        p.get('auth_token', '').then((v: preferences.ValueType) => {
-          api.connect('ws://127.0.0.1:3000', v as string)
+      try {
+        preferences.getPreferences(ctx, 'coderemote_settings').then(p => {
+          p.get('auth_token', '').then((v: preferences.ValueType) => {
+            api.connect('ws://127.0.0.1:3000', v as string)
+          })
         })
-      })
+      } catch (_e) {
+        api.connect('ws://127.0.0.1:3000', '')
+      }
       this.userMgr.init(ctx).then(() => {
         if (!this.userMgr.isLoggedIn) {
           setTimeout(() => { router.pushUrl({ url: 'pages/LoginPage' }) }, 300)
