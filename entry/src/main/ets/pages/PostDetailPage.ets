@@ -8,27 +8,16 @@ import router from '@ohos.router'
 import { pasteboard } from '@kit.BasicServicesKit'
 import { promptAction } from '@kit.ArkUI'
 
-function avatarColor(name: string): string {
-  if (!name) return '#4ECDC4'
-  let hash = 0
-  for (let i = 0; i < name.length; i++) { hash = name.charCodeAt(i) + ((hash << 5) - hash) }
-  let colors = ['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD','#98D8C8','#F7DC6F','#BB8FCE','#85C1E9']
-  return colors[Math.abs(hash) % colors.length]
-}
-
 @Entry @Component struct PostDetailPage {
   @State post: Post = new Post()
   @State comments: Comment[] = []
   @State commentText: string = ''
   @State showCommentInput: boolean = false
-  @State replyToCommentId: string = ''
-  @State replyToUserName: string = ''
   @State isLiked: boolean = false
   @State isCollected: boolean = false
   @State likes: number = 0
   @State collects: number = 0
   private postId: string = ''
-  private myUserId: string = UserManager.getInstance().getCurrentUser().id
 
   aboutToAppear(): void {
     UserManager.getInstance().onDetailPage = this
@@ -115,41 +104,12 @@ function avatarColor(name: string): string {
     pasteboard.getSystemPasteboard().setData(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, this.post.promptText))
     promptAction.showToast({ message: '已复制Prompt到剪贴板', duration: 1500 })
   }
-
-  sharePost(): void {
-    let shareText = this.post.title + '\n\n' + this.post.promptText
-    pasteboard.getSystemPasteboard().setData(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, shareText))
-    this.post.shares++
-    let ex = MOCK_POSTS.findIndex((x: Post) => x.id === this.post.id)
-    if (ex > -1) MOCK_POSTS[ex].shares = this.post.shares
-    promptAction.showToast({ message: '已复制分享内容', duration: 1500 })
-  }
   addComment(): void {
     if (!this.commentText.trim()) return
     let userId = UserManager.getInstance().getCurrentUser().id
     let authorId = this.post.user ? this.post.user.id : ''
-    api.addComment(this.postId, userId, this.commentText.trim(), authorId, this.replyToCommentId)
+    api.addComment(this.postId, userId, this.commentText.trim(), authorId, '')
     this.commentText = ''; this.showCommentInput = false
-    this.replyToCommentId = ''; this.replyToUserName = ''
-  }
-
-  startReply(cmt: Comment): void {
-    this.replyToCommentId = cmt.id
-    this.replyToUserName = cmt.user.displayName
-    this.showCommentInput = true
-  }
-
-  deleteComment(cmt: Comment): void {
-    // Remove locally (Bridge handles server-side via post:delete pattern)
-    let idx = this.comments.findIndex((c: Comment) => c.id === cmt.id)
-    if (idx > -1) this.comments.splice(idx, 1)
-    this.comments = [...this.comments]
-    // Also remove from MOCK_COMMENTS cache
-    let cached = MOCK_COMMENTS[this.postId]
-    if (cached) {
-      let ci = cached.findIndex((c: Comment) => c.id === cmt.id)
-      if (ci > -1) cached.splice(ci, 1)
-    }
   }
 
   build() {
@@ -165,7 +125,7 @@ function avatarColor(name: string): string {
         Column() {
           // Author
           Row() {
-            Circle({ width: 40, height: 40 }).fill(avatarColor(this.post.user.displayName))
+            Circle({ width: 40, height: 40 }).fill('#E3F2FD')
             Column() {
               Text(this.post.user.displayName).fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
               Text('Lv.' + this.post.user.level + ' · ' + this.post.createdAt).fontSize(F_CAPT).fontColor(C_TEXT3)
@@ -206,7 +166,6 @@ function avatarColor(name: string): string {
             Row() {
               ForEach(this.post.tags, (t: string) => {
                 Text('#' + t).fontSize(F_CAPT).fontColor(C_PRIMARY).margin({ right: S_SM })
-                  .onClick(() => { router.pushUrl({ url: 'pages/SearchPage', params: { query: t } }) })
               })
             }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM })
           }
@@ -217,13 +176,6 @@ function avatarColor(name: string): string {
               Text('📋 Prompt原文').fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Bold).layoutWeight(1)
               Button('📋 复制').fontSize(F_SM).fontColor(C_BLUE).backgroundColor(Color.Transparent)
                 .onClick(() => { this.copyPrompt() })
-              Button('🎨 改编').fontSize(F_SM).fontColor(C_PRIMARY).backgroundColor(Color.Transparent)
-                .onClick(() => {
-                  router.pushUrl({ url: 'pages/CreatePage', params: {
-                    remixPrompt: this.post.promptText, remixTitle: '改编自 ' + this.post.title,
-                    remixAuthor: this.post.user.displayName
-                  }})
-                })
             }.width('100%').padding({ left: S_MD, right: S_MD, top: S_MD })
             Text(this.post.promptText).fontSize(F_SM).fontColor(C_TEXT1).fontFamily('monospace')
               .padding(S_MD).width('100%').textAlign(TextAlign.Start).lineHeight(20)
@@ -248,11 +200,6 @@ function avatarColor(name: string): string {
               Text(this.comments.length.toString()).fontSize(F_SM).fontColor(C_TEXT2).margin({ left: S_XS })
             }.margin({ left: 24 }).onClick(() => { this.showCommentInput = true })
 
-            Row() {
-              Text('↗').fontSize(20).fontColor(C_TEXT2)
-              Text(this.post.shares.toString()).fontSize(F_SM).fontColor(C_TEXT2).margin({ left: S_XS })
-            }.margin({ left: 24 }).onClick(() => { this.sharePost() })
-
             Blank()
           }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
 
@@ -265,7 +212,7 @@ function avatarColor(name: string): string {
           ForEach(this.comments, (cmt: Comment) => {
             Column() {
               Row() {
-                Circle({ width: 32, height: 32 }).fill(avatarColor(cmt.user.displayName))
+                Circle({ width: 32, height: 32 }).fill('#E3F2FD')
                 Column() {
                   Row() {
                     Text(cmt.user.displayName).fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
@@ -274,12 +221,7 @@ function avatarColor(name: string): string {
                   Text(cmt.content).fontSize(F_BODY).fontColor(C_TEXT1).margin({ top: 2 }).width('100%')
                   Row() {
                     Text('❤ ' + cmt.likes).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ right: S_LG })
-                    Text('回复').fontSize(F_CAPT).fontColor(C_PRIMARY)
-                      .onClick(() => { this.startReply(cmt) })
-                    if (cmt.user.id === this.myUserId) {
-                      Text(' · 删除').fontSize(F_CAPT).fontColor(C_RED).margin({ left: S_LG })
-                        .onClick(() => { this.deleteComment(cmt) })
-                    }
+                    Text('回复').fontSize(F_CAPT).fontColor(C_TEXT3)
                   }.margin({ top: S_XS })
                 }.layoutWeight(1).margin({ left: S_SM }).alignItems(HorizontalAlign.Start)
               }.width('100%')
@@ -289,7 +231,7 @@ function avatarColor(name: string): string {
                 ForEach(cmt.replies, (r: Comment) => {
                   Row() {
                     Text('↳').fontSize(F_SM).fontColor(C_TEXT3).margin({ right: S_XS })
-                    Circle({ width: 24, height: 24 }).fill(avatarColor(r.user.displayName)).margin({ right: S_SM })
+                    Circle({ width: 24, height: 24 }).fill('#E3F2FD').margin({ right: S_SM })
                     Column() {
                       Text(r.user.displayName).fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
                       Text(r.content).fontSize(F_BODY).fontColor(C_TEXT1)
@@ -306,23 +248,14 @@ function avatarColor(name: string): string {
 
       // Bottom comment input
       if (this.showCommentInput) {
-        Column() {
-          if (this.replyToUserName) {
-            Row() {
-              Text('回复 @' + this.replyToUserName).fontSize(F_CAPT).fontColor(C_PRIMARY)
-              Text(' ✕').fontSize(F_CAPT).fontColor(C_TEXT3)
-                .onClick(() => { this.replyToCommentId = ''; this.replyToUserName = '' })
-            }.padding({ left: S_LG, top: S_XS, bottom: S_XS }).width('100%')
-          }
-          Row() {
-          TextInput({ placeholder: this.replyToUserName ? '回复 @' + this.replyToUserName + '...' : '写下你的评论...', text: this.commentText })
+        Row() {
+          TextInput({ placeholder: '写下你的评论...', text: this.commentText })
             .fontColor(C_TEXT1).fontSize(F_BODY).backgroundColor(C_CARD).borderRadius(20)
             .borderWidth(1).borderColor(C_BORDER).layoutWeight(1).height(40).padding({ left: S_LG })
             .onChange((v: string) => { this.commentText = v }).onSubmit(() => { this.addComment() })
           Text('发送').fontSize(F_BODY).fontColor(this.commentText.trim() ? C_PRIMARY : C_TEXT3)
             .margin({ left: S_MD }).fontWeight(FontWeight.Bold).onClick(() => { this.addComment() })
         }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM, bottom: S_SM }).backgroundColor(C_CARD).borderWidth({ top: 0.5 }).borderColor(C_BORDER)
-        }.width('100%')
       }
     }.width('100%').height('100%').backgroundColor(C_BG)
   }
