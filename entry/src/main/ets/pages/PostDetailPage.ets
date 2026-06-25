@@ -9,6 +9,7 @@ import { pasteboard } from '@kit.BasicServicesKit'
 import { promptAction } from '@kit.ArkUI'
 
 function avatarColor(name: string): string {
+  if (!name) return '#4ECDC4'
   let hash = 0
   for (let i = 0; i < name.length; i++) { hash = name.charCodeAt(i) + ((hash << 5) - hash) }
   let colors = ['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD','#98D8C8','#F7DC6F','#BB8FCE','#85C1E9']
@@ -26,45 +27,8 @@ function avatarColor(name: string): string {
   @State isCollected: boolean = false
   @State likes: number = 0
   @State collects: number = 0
-  @State isEditing: boolean = false
-  @State editTitle: string = ''
-  @State editContent: string = ''
-  @State editPrompt: string = ''
   private postId: string = ''
   private myUserId: string = UserManager.getInstance().getCurrentUser().id
-
-  isMyPost(): boolean {
-    return this.post.user && this.post.user.id === this.myUserId
-  }
-
-  startEdit(): void {
-    this.editTitle = this.post.title
-    this.editContent = this.post.content
-    this.editPrompt = this.post.promptText
-    this.isEditing = true
-  }
-
-  saveEdit(): void {
-    if (!this.editTitle.trim()) return
-    this.post.title = this.editTitle.trim()
-    this.post.content = this.editContent.trim()
-    this.post.promptText = this.editPrompt.trim()
-    // Sync to MOCK_POSTS
-    let ex = MOCK_POSTS.findIndex((x: Post) => x.id === this.post.id)
-    if (ex > -1) MOCK_POSTS[ex] = this.post
-    this.isEditing = false
-  }
-
-  cancelEdit(): void {
-    this.isEditing = false
-  }
-
-  getRelatedPosts(): Post[] {
-    if (this.post.tags.length === 0) return []
-    return MOCK_POSTS.filter((p: Post) =>
-      p.id !== this.postId && p.tags.some((t: string) => this.post.tags.indexOf(t) > -1)
-    ).slice(0, 3)
-  }
 
   aboutToAppear(): void {
     UserManager.getInstance().onDetailPage = this
@@ -160,7 +124,6 @@ function avatarColor(name: string): string {
     if (ex > -1) MOCK_POSTS[ex].shares = this.post.shares
     promptAction.showToast({ message: '已复制分享内容', duration: 1500 })
   }
-
   addComment(): void {
     if (!this.commentText.trim()) return
     let userId = UserManager.getInstance().getCurrentUser().id
@@ -209,12 +172,6 @@ function avatarColor(name: string): string {
             }.margin({ left: S_MD }).alignItems(HorizontalAlign.Start)
             .onClick(() => { router.pushUrl({ url: 'pages/UserPage', params: { userId: this.post.user.id } }) })
             Blank()
-            if (this.isMyPost() && !this.isEditing) {
-              Button('编辑').fontSize(F_SM).fontColor(C_PRIMARY)
-                .backgroundColor(C_BG).borderRadius(16).height(30).padding({ left: S_MD, right: S_MD })
-                .borderWidth(1).borderColor(C_PRIMARY)
-                .onClick(() => { this.startEdit() }).margin({ right: S_SM })
-            }
             Button(this.isFollowingAuthor ? '已关注' : '+ 关注').fontSize(F_SM)
               .fontColor(this.isFollowingAuthor ? C_TEXT2 : '#FFFFFF')
               .backgroundColor(this.isFollowingAuthor ? C_BG : C_PRIMARY).borderRadius(16).height(30)
@@ -228,30 +185,13 @@ function avatarColor(name: string): string {
           }.width('100%').padding(S_LG).backgroundColor(C_CARD)
 
           // Title
-          if (this.isEditing) {
-            TextInput({ text: this.editTitle }).fontSize(F_H2).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
-              .width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
-              .onChange((v: string) => { this.editTitle = v })
-            TextArea({ text: this.editContent }).fontSize(F_BODY).fontColor(C_TEXT1)
-              .width('100%').padding({ left: S_LG, right: S_LG, top: S_SM }).height(80)
-              .onChange((v: string) => { this.editContent = v })
-            TextArea({ text: this.editPrompt }).fontSize(F_SM).fontColor(C_TEXT1).fontFamily('monospace')
-              .width('100%').padding({ left: S_LG, right: S_LG, top: S_SM }).height(120)
-              .onChange((v: string) => { this.editPrompt = v })
-            Row() {
-              Button('保存').fontSize(F_BODY).fontColor('#FFFFFF').backgroundColor(C_PRIMARY).borderRadius(18).height(36)
-                .onClick(() => { this.saveEdit() })
-              Button('取消').fontSize(F_BODY).fontColor(C_TEXT2).backgroundColor(C_BG).borderRadius(18).height(36)
-                .margin({ left: S_MD }).onClick(() => { this.cancelEdit() })
-            }.padding({ left: S_LG, top: S_MD }).width('100%')
-          } else {
-            Text(this.post.title).fontSize(F_H2).fontColor(C_TEXT1).fontWeight(FontWeight.Bold).width('100%')
-              .padding({ left: S_LG, right: S_LG, top: S_LG }).lineHeight(28)
-            // Desc
-            if (this.post.content) {
-              Text(this.post.content).fontSize(F_BODY).fontColor(C_TEXT2).width('100%')
-                .padding({ left: S_LG, right: S_LG, top: S_SM }).lineHeight(22)
-            }
+          Text(this.post.title).fontSize(F_H2).fontColor(C_TEXT1).fontWeight(FontWeight.Bold).width('100%')
+            .padding({ left: S_LG, right: S_LG, top: S_LG }).lineHeight(28)
+
+          // Desc
+          if (this.post.content) {
+            Text(this.post.content).fontSize(F_BODY).fontColor(C_TEXT2).width('100%')
+              .padding({ left: S_LG, right: S_LG, top: S_SM }).lineHeight(22)
           }
 
           // Category + model
@@ -280,8 +220,7 @@ function avatarColor(name: string): string {
               Button('🎨 改编').fontSize(F_SM).fontColor(C_PRIMARY).backgroundColor(Color.Transparent)
                 .onClick(() => {
                   router.pushUrl({ url: 'pages/CreatePage', params: {
-                    remixPrompt: this.post.promptText,
-                    remixTitle: '改编自 ' + this.post.title,
+                    remixPrompt: this.post.promptText, remixTitle: '改编自 ' + this.post.title,
                     remixAuthor: this.post.user.displayName
                   }})
                 })
@@ -334,13 +273,7 @@ function avatarColor(name: string): string {
                   }
                   Text(cmt.content).fontSize(F_BODY).fontColor(C_TEXT1).margin({ top: 2 }).width('100%')
                   Row() {
-                    Text(cmt.liked ? '❤️' : '🤍').fontSize(14)
-                      .onClick(() => {
-                        cmt.liked = !cmt.liked
-                        cmt.likes += cmt.liked ? 1 : -1
-                        this.comments = [...this.comments]
-                      })
-                    Text(cmt.likes.toString()).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ left: S_XS, right: S_LG })
+                    Text('❤ ' + cmt.likes).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ right: S_LG })
                     Text('回复').fontSize(F_CAPT).fontColor(C_PRIMARY)
                       .onClick(() => { this.startReply(cmt) })
                     if (cmt.user.id === this.myUserId) {
@@ -366,24 +299,6 @@ function avatarColor(name: string): string {
               }
             }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD })
           }, (cmt: Comment) => cmt.id)
-
-          // Related posts
-          if (this.getRelatedPosts().length > 0) {
-            Divider().color(C_BORDER).margin({ left: S_LG, right: S_LG, top: S_LG })
-            Text('相似推荐').fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
-              .width('100%').padding({ left: S_LG, top: S_LG })
-            ForEach(this.getRelatedPosts(), (rp: Post) => {
-              Row() {
-                Text(rp.category === 'prompt' ? '💬' : rp.category === 'skill' ? '🛠' : '⚡').fontSize(16)
-                Column() {
-                  Text(rp.title).fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Medium).maxLines(1)
-                  Text(rp.user.displayName + ' · ' + rp.likes + '赞').fontSize(F_CAPT).fontColor(C_TEXT3)
-                }.layoutWeight(1).alignItems(HorizontalAlign.Start).margin({ left: S_SM })
-                Image($r('sys.symbol.chevron_right')).width(14).height(14).fillColor(C_TEXT3)
-              }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_SM })
-              .onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: rp.id } }) })
-            }, (rp: Post) => rp.id)
-          }
 
           Column().height(40) // spacer for bottom input
         }.width('100%')
