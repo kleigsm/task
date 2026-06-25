@@ -75,7 +75,6 @@ import router from '@ohos.router'
       this.title = ''; this.content = ''; this.promptText = ''; this.tags = []
       this.clearDraft()
       if (this.onCreated) this.onCreated()
-      AppStorage.set('taskSwitchTab', 0) // switch to Feed tab
     }, 300)
   }
 

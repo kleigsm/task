@@ -7,7 +7,6 @@ import { api } from '../common/ApiClient'
 import router from '@ohos.router'
 import { pasteboard } from '@kit.BasicServicesKit'
 import { promptAction } from '@kit.ArkUI'
-import { preferences } from '@kit.ArkData'
 
 function avatarColor(name: string): string {
   if (!name) return '#4ECDC4'
@@ -30,7 +29,6 @@ function avatarColor(name: string): string {
   @State replyToUserName: string = ''
   private postId: string = ''
   private myUserId: string = UserManager.getInstance().getCurrentUser().id
-  private likedCommentIds: Set<string> = new Set()
 
   aboutToAppear(): void {
     UserManager.getInstance().onDetailPage = this
@@ -47,7 +45,6 @@ function avatarColor(name: string): string {
           this.likes = p.likes; this.collects = p.collects
           this.comments = (p.comments && p.comments.length > 0) ? p.comments : (MOCK_COMMENTS[this.postId] || [])
           this.syncFollowState()
-          this.loadLikedComments()
         }
         if (type === 'post:like_result' && (data['postId'] as string) === this.postId) {
           this.likes = data['likes'] as number; this.isLiked = data['isLiked'] as boolean
@@ -72,9 +69,6 @@ function avatarColor(name: string): string {
           let c = MOCK_COMMENTS[this.postId]
           if (c) this.comments = [...c]
         }
-        // Load persisted comment likes
-        this.loadLikedComments()
-      }
       }
     }
   }
@@ -135,37 +129,6 @@ function avatarColor(name: string): string {
     this.replyToCommentId = cmt.id
     this.replyToUserName = cmt.user.displayName
     this.showCommentInput = true
-  }
-
-  loadLikedComments(): void {
-    let ctx = this.getUIContext().getHostContext()
-    if (!ctx) return
-    preferences.getPreferences(ctx, 'vbdog_clikes').then(p => {
-      let key = 'cl_' + this.postId
-      p.get(key, '').then((v: preferences.ValueType) => {
-        let s = v as string
-        if (s) {
-          try {
-            let ids: string[] = JSON.parse(s) as string[]
-            this.likedCommentIds = new Set(ids)
-            for (let cmt of this.comments) {
-              if (this.likedCommentIds.has(cmt.id)) cmt.liked = true
-            }
-            this.comments = [...this.comments]
-          } catch (_e) {}
-        }
-      })
-    })
-  }
-
-  saveLikedComments(): void {
-    let ctx = this.getUIContext().getHostContext()
-    if (!ctx) return
-    let ids: string[] = []
-    this.likedCommentIds.forEach((id: string) => { ids.push(id) })
-    preferences.getPreferences(ctx, 'vbdog_clikes').then(p => {
-      p.put('cl_' + this.postId, JSON.stringify(ids))
-    })
   }
 
   deleteComment(cmt: Comment): void {
@@ -295,13 +258,7 @@ function avatarColor(name: string): string {
                   Text(cmt.content).fontSize(F_BODY).fontColor(C_TEXT1).margin({ top: 2 }).width('100%')
                   Row() {
                     Text(cmt.liked ? '❤️' : '🤍').fontSize(14)
-                      .onClick(() => {
-                        cmt.liked = !cmt.liked; cmt.likes += cmt.liked ? 1 : -1
-                        if (cmt.liked) this.likedCommentIds.add(cmt.id)
-                        else this.likedCommentIds.delete(cmt.id)
-                        this.comments = [...this.comments]
-                        this.saveLikedComments()
-                      })
+                      .onClick(() => { cmt.liked = !cmt.liked; cmt.likes += cmt.liked ? 1 : -1; this.comments = [...this.comments] })
                     Text(cmt.likes.toString()).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ left: S_XS, right: S_LG })
                     Text('回复').fontSize(F_CAPT).fontColor(C_PRIMARY)
                       .onClick(() => { this.startReply(cmt) })

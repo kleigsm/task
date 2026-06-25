@@ -14,21 +14,12 @@ import { preferences } from '@kit.ArkData'
 interface TabItem { idx: number; title: string; icon: string; badge: number }
 
 @Entry @Component struct Index {
-  @StorageLink('taskSwitchTab') @Watch('onTaskTabSwitch') taskTargetTab: number = -1
   @State tab: number = 0
   @State unread: number = 0
   @State connected: boolean = false
-
-  onTaskTabSwitch(): void {
-    if (this.taskTargetTab >= 0) {
-      this.tab = this.taskTargetTab
-      AppStorage.set('taskSwitchTab', -1)
-    }
-  }
   private userMgr: UserManager = UserManager.getInstance()
 
   aboutToAppear(): void {
-    AppStorage.setOrCreate('taskSwitchTab', -1)
     // Quick connect attempt first (dev mode / no token)
     api.connect('ws://127.0.0.1:3000', '')
     // Check connection status periodically
