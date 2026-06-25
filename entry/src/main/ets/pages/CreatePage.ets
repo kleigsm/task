@@ -8,6 +8,7 @@ import { MOCK_POSTS } from '../common/MockData'
 import { api } from '../common/ApiClient'
 import { UserManager } from '../common/UserManager'
 import { preferences } from '@kit.ArkData'
+import router from '@ohos.router'
 
 @Component export struct CreatePage {
   @State title: string = ''; @State content: string = ''; @State promptText: string = ''; @State category: string = 'prompt'

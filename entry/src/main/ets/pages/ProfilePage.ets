@@ -1,5 +1,5 @@
 import { C_BG, C_CARD, C_TEXT1, C_TEXT2, C_TEXT3, C_PRIMARY,
-  S_SM, S_MD, S_LG, S_XL, S_2XL, R_LG, F_CAPT, F_SM, F_BODY, F_LG } from '../common/Constants'
+  S_XS, S_SM, S_MD, S_LG, S_XL, S_2XL, R_LG, F_CAPT, F_SM, F_BODY, F_LG } from '../common/Constants'
 import { Post, User } from '../common/Models'
 import { MOCK_POSTS, MOCK_USERS } from '../common/MockData'
 import { UserManager } from '../common/UserManager'
