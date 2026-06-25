@@ -8,6 +8,14 @@ import router from '@ohos.router'
 import { pasteboard } from '@kit.BasicServicesKit'
 import { promptAction } from '@kit.ArkUI'
 
+function avatarColor(name: string): string {
+  if (!name) return '#4ECDC4'
+  let hash = 0
+  for (let i = 0; i < name.length; i++) { hash = name.charCodeAt(i) + ((hash << 5) - hash) }
+  let colors = ['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD','#98D8C8','#F7DC6F','#BB8FCE','#85C1E9']
+  return colors[Math.abs(hash) % colors.length]
+}
+
 @Entry @Component struct PostDetailPage {
   @State post: Post = new Post()
   @State comments: Comment[] = []
@@ -126,7 +134,7 @@ import { promptAction } from '@kit.ArkUI'
         Column() {
           // Author
           Row() {
-            Circle({ width: 40, height: 40 }).fill('#E3F2FD')
+            Circle({ width: 40, height: 40 }).fill(avatarColor(this.post.user.displayName))
             Column() {
               Text(this.post.user.displayName).fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
               Text('Lv.' + this.post.user.level + ' · ' + this.post.createdAt).fontSize(F_CAPT).fontColor(C_TEXT3)
@@ -177,6 +185,13 @@ import { promptAction } from '@kit.ArkUI'
               Text('📋 Prompt原文').fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Bold).layoutWeight(1)
               Button('📋 复制').fontSize(F_SM).fontColor(C_BLUE).backgroundColor(Color.Transparent)
                 .onClick(() => { this.copyPrompt() })
+              Button('🎨 改编').fontSize(F_SM).fontColor(C_PRIMARY).backgroundColor(Color.Transparent)
+                .onClick(() => {
+                  router.pushUrl({ url: 'pages/CreatePage', params: {
+                    remixPrompt: this.post.promptText, remixTitle: '改编自 ' + this.post.title,
+                    remixAuthor: this.post.user.displayName
+                  }})
+                })
             }.width('100%').padding({ left: S_MD, right: S_MD, top: S_MD })
             Text(this.post.promptText).fontSize(F_SM).fontColor(C_TEXT1).fontFamily('monospace')
               .padding(S_MD).width('100%').textAlign(TextAlign.Start).lineHeight(20)
@@ -213,7 +228,7 @@ import { promptAction } from '@kit.ArkUI'
           ForEach(this.comments, (cmt: Comment) => {
             Column() {
               Row() {
-                Circle({ width: 32, height: 32 }).fill('#E3F2FD')
+                Circle({ width: 32, height: 32 }).fill(avatarColor(cmt.user.displayName))
                 Column() {
                   Row() {
                     Text(cmt.user.displayName).fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
@@ -232,7 +247,7 @@ import { promptAction } from '@kit.ArkUI'
                 ForEach(cmt.replies, (r: Comment) => {
                   Row() {
                     Text('↳').fontSize(F_SM).fontColor(C_TEXT3).margin({ right: S_XS })
-                    Circle({ width: 24, height: 24 }).fill('#E3F2FD').margin({ right: S_SM })
+                    Circle({ width: 24, height: 24 }).fill(avatarColor(r.user.displayName)).margin({ right: S_SM })
                     Column() {
                       Text(r.user.displayName).fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
                       Text(r.content).fontSize(F_BODY).fontColor(C_TEXT1)
