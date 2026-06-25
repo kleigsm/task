@@ -252,7 +252,6 @@ function avatarColor(name: string): string {
               Text(this.likes.toString()).fontSize(F_SM).fontColor(C_TEXT2).margin({ left: S_XS })
               }
             }.onClick(() => { this.toggleLike() })
-            }
 
             Row() {
               Text(this.isCollected ? '⭐' : '☆').fontSize(22).scale({ x: this.collectScale, y: this.collectScale })
