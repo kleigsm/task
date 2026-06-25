@@ -203,8 +203,6 @@ function avatarColor(name: string): string {
           // Author
           Row() {
             Circle({ width: 40, height: 40 }).fill(avatarColor(this.post.user.displayName))
-            Text(this.post.user.displayName[0]?.toUpperCase() || '?').fontSize(16).fontColor('#FFFFFF').fontWeight(FontWeight.Bold)
-              .position({ x: 12, y: 10 })
             Column() {
               Text(this.post.user.displayName).fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
               Text('Lv.' + this.post.user.level + ' · ' + this.post.createdAt).fontSize(F_CAPT).fontColor(C_TEXT3)
@@ -329,8 +327,6 @@ function avatarColor(name: string): string {
             Column() {
               Row() {
                 Circle({ width: 32, height: 32 }).fill(avatarColor(cmt.user.displayName))
-                Text(cmt.user.displayName[0]?.toUpperCase() || '?').fontSize(12).fontColor('#FFFFFF').fontWeight(FontWeight.Bold)
-                  .position({ x: 10, y: 8 })
                 Column() {
                   Row() {
                     Text(cmt.user.displayName).fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
@@ -361,8 +357,6 @@ function avatarColor(name: string): string {
                   Row() {
                     Text('↳').fontSize(F_SM).fontColor(C_TEXT3).margin({ right: S_XS })
                     Circle({ width: 24, height: 24 }).fill(avatarColor(r.user.displayName)).margin({ right: S_SM })
-                    Text(r.user.displayName[0]?.toUpperCase() || '?').fontSize(10).fontColor('#FFFFFF').fontWeight(FontWeight.Bold)
-                      .position({ x: 7, y: 5 })
                     Column() {
                       Text(r.user.displayName).fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
                       Text(r.content).fontSize(F_BODY).fontColor(C_TEXT1)
