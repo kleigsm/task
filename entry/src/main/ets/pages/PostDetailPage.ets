@@ -59,6 +59,13 @@ function avatarColor(name: string): string {
     this.isEditing = false
   }
 
+  getRelatedPosts(): Post[] {
+    if (this.post.tags.length === 0) return []
+    return MOCK_POSTS.filter((p: Post) =>
+      p.id !== this.postId && p.tags.some((t: string) => this.post.tags.indexOf(t) > -1)
+    ).slice(0, 3)
+  }
+
   aboutToAppear(): void {
     UserManager.getInstance().onDetailPage = this
     let params = router.getParams() as Record<string, Object>
@@ -272,6 +279,14 @@ function avatarColor(name: string): string {
               Text('📋 Prompt原文').fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Bold).layoutWeight(1)
               Button('📋 复制').fontSize(F_SM).fontColor(C_BLUE).backgroundColor(Color.Transparent)
                 .onClick(() => { this.copyPrompt() })
+              Button('🎨 改编').fontSize(F_SM).fontColor(C_PRIMARY).backgroundColor(Color.Transparent)
+                .onClick(() => {
+                  router.pushUrl({ url: 'pages/CreatePage', params: {
+                    remixPrompt: this.post.promptText,
+                    remixTitle: '改编自 ' + this.post.title,
+                    remixAuthor: this.post.user.displayName
+                  }})
+                })
             }.width('100%').padding({ left: S_MD, right: S_MD, top: S_MD })
             Text(this.post.promptText).fontSize(F_SM).fontColor(C_TEXT1).fontFamily('monospace')
               .padding(S_MD).width('100%').textAlign(TextAlign.Start).lineHeight(20)
@@ -357,6 +372,24 @@ function avatarColor(name: string): string {
               }
             }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD })
           }, (cmt: Comment) => cmt.id)
+
+          // Related posts
+          if (this.getRelatedPosts().length > 0) {
+            Divider().color(C_BORDER).margin({ left: S_LG, right: S_LG, top: S_LG })
+            Text('相似推荐').fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
+              .width('100%').padding({ left: S_LG, top: S_LG })
+            ForEach(this.getRelatedPosts(), (rp: Post) => {
+              Row() {
+                Text(rp.category === 'prompt' ? '💬' : rp.category === 'skill' ? '🛠' : '⚡').fontSize(16)
+                Column() {
+                  Text(rp.title).fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Medium).maxLines(1)
+                  Text(rp.user.displayName + ' · ' + rp.likes + '赞').fontSize(F_CAPT).fontColor(C_TEXT3)
+                }.layoutWeight(1).alignItems(HorizontalAlign.Start).margin({ left: S_SM })
+                Image($r('sys.symbol.chevron_right')).width(14).height(14).fillColor(C_TEXT3)
+              }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD, bottom: S_SM })
+              .onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: rp.id } }) })
+            }, (rp: Post) => rp.id)
+          }
 
           Column().height(40) // spacer for bottom input
         }.width('100%')

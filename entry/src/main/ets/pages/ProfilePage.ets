@@ -21,6 +21,25 @@ import { promptAction } from '@kit.ArkUI'
 
   aboutToAppear(): void { this.um.onProfilePage = this; this.refresh() }
 
+  getLevelTitle(): string {
+    if (this.lv >= 10) return '🏆 传奇创作者'
+    if (this.lv >= 7) return '💎 资深大师'
+    if (this.lv >= 5) return '⭐ 高级玩家'
+    if (this.lv >= 3) return '🔧 熟练用户'
+    return '🌱 新手入门'
+  }
+
+  getLevelProgress(): number {
+    // Each level needs ~lv*100 points to next
+    let u = this.um.getCurrentUser()
+    let pts = u.postCount * 10 + u.likesReceived
+    let thresholds = [0, 100, 500, 1500, 5000, 15000, 50000, 100000, 200000, 500000]
+    let current = thresholds[Math.min(this.lv - 1, thresholds.length - 1)]
+    let next = thresholds[Math.min(this.lv, thresholds.length - 1)]
+    if (next === current) return 100
+    return Math.min(100, Math.round(((pts - current) / (next - current)) * 100))
+  }
+
   refresh(): void {
     let u = this.um.getCurrentUser()
     let uid = u.id
@@ -45,14 +64,24 @@ import { promptAction } from '@kit.ArkUI'
           Column() {
             Text(this.nick).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
             Text('@' + this.uname).fontSize(F_SM).fontColor(C_TEXT3).margin({ top: 2 })
-            Text('Lv.' + this.lv).fontSize(F_CAPT).fontColor(C_PRIMARY).fontWeight(FontWeight.Bold)
-              .padding({ left: S_SM, right: S_SM, top: 2, bottom: 2 }).backgroundColor('#FFF3E0').borderRadius(8).margin({ top: 4 })
+            Row() {
+              Text('Lv.' + this.lv).fontSize(F_CAPT).fontColor(C_PRIMARY).fontWeight(FontWeight.Bold)
+                .padding({ left: S_SM, right: S_SM, top: 2, bottom: 2 }).backgroundColor('#FFF3E0').borderRadius(8)
+              Text(this.getLevelTitle()).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ left: S_SM })
+            }.margin({ top: 4 })
           }.layoutWeight(1).alignItems(HorizontalAlign.Start).margin({ left: S_LG })
           Text('编辑').fontSize(F_SM).fontColor(C_PRIMARY).padding({ left: S_LG, right: S_LG, top: S_SM, bottom: S_SM })
             .borderRadius(16).borderWidth(1).borderColor(C_PRIMARY)
             .onClick(() => { router.pushUrl({ url: 'pages/EditProfilePage' }) })
         }.width('100%')
         Text(this.bio).fontSize(F_BODY).fontColor(C_TEXT2).margin({ top: S_MD }).width('100%')
+        // Level progress bar
+        Row() {
+          Row() {}.width(this.getLevelProgress() + '%').height('100%')
+            .borderRadius(3).backgroundColor(C_PRIMARY)
+            .animation({ duration: 400, curve: Curve.EaseOut })
+        }.width('100%').height(4).backgroundColor(C_BG).borderRadius(3).margin({ top: S_MD })
+        Text('升级进度 ' + this.getLevelProgress() + '%').fontSize(F_CAPT).fontColor(C_TEXT3).margin({ top: S_XS })
         Row() {
           Column() { Text(this.fol.toString()).fontSize(F_LG).fontColor(C_TEXT1).fontWeight(FontWeight.Bold); Text('粉丝').fontSize(F_CAPT).fontColor(C_TEXT3) }
             .onClick(() => { this.showFollowerList = !this.showFollowerList; this.showFollowList = false })

@@ -14,10 +14,19 @@ import { preferences } from '@kit.ArkData'
   @State targetModel: string = '通用'; @State tags: string[] = []; @State submitting: boolean = false
   onCreated?: () => void
   @State draftSaved: boolean = false
+  @State remixAuthor: string = ''
   private prefs: preferences.Preferences | null = null
   private saveTimer: number | null = null
 
   aboutToAppear(): void {
+    // Check for remix params
+    let params = router.getParams() as Record<string, Object>
+    if (params && params['remixPrompt']) {
+      this.title = (params['remixTitle'] as string) || ''
+      this.promptText = (params['remixPrompt'] as string) || ''
+      this.remixAuthor = (params['remixAuthor'] as string) || ''
+      return // skip draft loading for remix
+    }
     let ctx = this.getUIContext().getHostContext()
     if (ctx) {
       preferences.getPreferences(ctx, 'vbdog_draft').then(p => {
@@ -90,6 +99,14 @@ import { preferences } from '@kit.ArkData'
 
       Scroll() {
         Column() {
+          if (this.remixAuthor) {
+            Row() {
+              Text('🎨 改编自 @' + this.remixAuthor).fontSize(F_SM).fontColor(C_PRIMARY)
+                .backgroundColor(C_PRIMARY + '12').borderRadius(8)
+                .padding({ left: S_MD, right: S_MD, top: S_XS, bottom: S_XS })
+            }.width('100%').padding({ left: S_LG, right: S_LG, top: S_MD })
+          }
+
           // Title
           TextInput({ placeholder: '给你的作品起个吸引人的标题...', text: this.title })
             .fontColor(C_TEXT1).fontSize(F_LG).fontWeight(FontWeight.Bold).backgroundColor(C_CARD)
