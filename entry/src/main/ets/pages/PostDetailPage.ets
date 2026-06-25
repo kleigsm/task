@@ -195,6 +195,7 @@ function avatarColor(name: string): string {
             Row() {
               ForEach(this.post.tags, (t: string) => {
                 Text('#' + t).fontSize(F_CAPT).fontColor(C_PRIMARY).margin({ right: S_SM })
+                  .onClick(() => { router.pushUrl({ url: 'pages/SearchPage', params: { query: t } }) })
               })
             }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM })
           }
