@@ -128,7 +128,7 @@ import router from '@ohos.router'
     this.posts = filtered
   }
 
-  toggleSort(): void { this.sortNew = !this.sortNew; this.distributePosts(this.posts) }
+  toggleSort(): void { this.sortNew = !this.sortNew; this.filterPosts(this.activeCat) }
 
   build() {
     Column() {
