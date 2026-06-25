@@ -75,7 +75,9 @@ export class UserManager {
       let sa = await this.prefs.get(uid + '_av', '') as string; if (sa) u.avatar = sa
     }
     this.currentUser = u; this.isLoggedIn = true
-    if (phone === '00000000000') { this.isAdmin = true; u.displayName = '管理员'; u.level = 99 }
+    // Admin check — strip spaces and dashes from phone
+    let cleanPhone = phone.replace(/[\s\-]/g, '')
+    if (cleanPhone === '00000000000') { this.isAdmin = true; u.displayName = '管理员'; u.level = 99 }
     else { this.isAdmin = false }
     // Fetch from Bridge FIRST (primary source), then fall back to local cache
     if (api.isConnected()) {

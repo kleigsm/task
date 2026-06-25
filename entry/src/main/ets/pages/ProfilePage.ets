@@ -52,6 +52,7 @@ import { promptAction } from '@kit.ArkUI'
     })
     this.likedList = MOCK_POSTS.filter((p: Post) => this.um.likedPostIds.has(p.id))
     this.collectedList = MOCK_POSTS.filter((p: Post) => this.um.collectedPostIds.has(p.id))
+    this.isAdmin = this.um.isAdmin
     this.nick = u.displayName; this.bio = u.bio; this.av = u.avatar || '🐕'
     this.uname = u.username; this.lv = u.level
     this.fol = this.um.followerCount; this.fow = this.um.followingCount; this.lks = this.um.getLikeCount(uid)
