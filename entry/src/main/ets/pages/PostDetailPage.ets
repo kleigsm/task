@@ -30,6 +30,7 @@ function avatarColor(name: string): string {
   @State replyToUserName: string = ''
   private postId: string = ''
   private myUserId: string = UserManager.getInstance().getCurrentUser().id
+  private isAdmin: boolean = UserManager.getInstance().isAdmin
 
   aboutToAppear(): void {
     UserManager.getInstance().onDetailPage = this
@@ -168,6 +169,16 @@ function avatarColor(name: string): string {
             }.margin({ left: S_MD }).alignItems(HorizontalAlign.Start)
             .onClick(() => { router.pushUrl({ url: 'pages/UserPage', params: { userId: this.post.user.id } }) })
             Blank()
+            if (this.isAdmin) {
+              Button('删除帖子').fontSize(F_SM).fontColor('#FFFFFF')
+                .backgroundColor('#FF3B30').borderRadius(16).height(30).padding({ left: S_MD, right: S_MD })
+                .onClick(() => {
+                  MOCK_POSTS.splice(MOCK_POSTS.findIndex((x: Post) => x.id === this.postId), 1)
+                  this.comments = []
+                  promptAction.showToast({ message: '帖子已删除', duration: 1500 })
+                  router.back()
+                }).margin({ right: S_SM })
+            }
             Button(this.isFollowingAuthor ? '已关注' : '+ 关注').fontSize(F_SM)
               .fontColor(this.isFollowingAuthor ? C_TEXT2 : '#FFFFFF')
               .backgroundColor(this.isFollowingAuthor ? C_BG : C_PRIMARY).borderRadius(16).height(30)
@@ -269,7 +280,7 @@ function avatarColor(name: string): string {
                     Text(cmt.likes.toString()).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ left: S_XS, right: S_LG })
                     Text('回复').fontSize(F_CAPT).fontColor(C_PRIMARY)
                       .onClick(() => { this.startReply(cmt) })
-                    if (cmt.user.id === this.myUserId) {
+                    if (cmt.user.id === this.myUserId || this.isAdmin) {
                       Text(' · 删除').fontSize(F_CAPT).fontColor(C_RED).margin({ left: S_LG })
                         .onClick(() => { this.deleteComment(cmt) })
                     }

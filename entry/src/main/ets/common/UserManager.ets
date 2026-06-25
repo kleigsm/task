@@ -10,6 +10,7 @@ export class UserManager {
   private prefs: preferences.Preferences | null = null
   currentUser: User | null = null
   isLoggedIn: boolean = false
+  isAdmin: boolean = false
 
   onProfilePage: object | null = null
   onDetailPage: object | null = null
@@ -74,6 +75,8 @@ export class UserManager {
       let sa = await this.prefs.get(uid + '_av', '') as string; if (sa) u.avatar = sa
     }
     this.currentUser = u; this.isLoggedIn = true
+    if (phone === '00000000000') { this.isAdmin = true; u.displayName = '管理员'; u.level = 99 }
+    else { this.isAdmin = false }
     // Fetch from Bridge FIRST (primary source), then fall back to local cache
     if (api.isConnected()) {
       api.fetchMyLikes(uid)
@@ -86,7 +89,7 @@ export class UserManager {
   }
 
   logout(): void {
-    this.currentUser = null; this.isLoggedIn = false
+    this.currentUser = null; this.isLoggedIn = false; this.isAdmin = false
     this.followedIds = new Set(); this.likedPostIds = new Set(); this.collectedPostIds = new Set()
   }
 

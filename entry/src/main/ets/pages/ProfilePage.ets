@@ -8,6 +8,7 @@ import router from '@ohos.router'
 import { promptAction } from '@kit.ArkUI'
 
 @Component export struct ProfilePage {
+  @State isAdmin: boolean = UserManager.getInstance().isAdmin
   @State tab: number = 0
   @State nick: string = ''; @State bio: string = ''; @State av: string = '🐕'
   @State uname: string = ''; @State lv: number = 1
@@ -19,7 +20,7 @@ import { promptAction } from '@kit.ArkUI'
   @StorageLink('tabRefresh') @Watch('refresh') _tab: number = 0
   private um: UserManager = UserManager.getInstance()
 
-  aboutToAppear(): void { this.um.onProfilePage = this; this.refresh() }
+  aboutToAppear(): void { this.um.onProfilePage = this; this.refresh(); this.isAdmin = this.um.isAdmin }
 
   getLevelTitle(): string {
     if (this.lv >= 10) return '🏆 传奇创作者'
@@ -68,8 +69,17 @@ import { promptAction } from '@kit.ArkUI'
               Text('Lv.' + this.lv).fontSize(F_CAPT).fontColor(C_PRIMARY).fontWeight(FontWeight.Bold)
                 .padding({ left: S_SM, right: S_SM, top: 2, bottom: 2 }).backgroundColor('#FFF3E0').borderRadius(8)
               Text(this.getLevelTitle()).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ left: S_SM })
+              if (this.isAdmin) {
+                Text('🔰').fontSize(14).margin({ left: S_XS })
+              }
             }.margin({ top: 4 })
           }.layoutWeight(1).alignItems(HorizontalAlign.Start).margin({ left: S_LG })
+          if (this.isAdmin) {
+            Text('后台').fontSize(F_SM).fontColor('#FFFFFF').padding({ left: S_LG, right: S_LG, top: S_SM, bottom: S_SM })
+              .borderRadius(16).backgroundColor(C_PRIMARY)
+              .onClick(() => { router.pushUrl({ url: 'pages/AdminPage' }) })
+              .margin({ right: S_SM })
+          }
           Text('编辑').fontSize(F_SM).fontColor(C_PRIMARY).padding({ left: S_LG, right: S_LG, top: S_SM, bottom: S_SM })
             .borderRadius(16).borderWidth(1).borderColor(C_PRIMARY)
             .onClick(() => { router.pushUrl({ url: 'pages/EditProfilePage' }) })
