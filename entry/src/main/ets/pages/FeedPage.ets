@@ -61,6 +61,7 @@ import router from '@ohos.router'
           Row() {
             Circle({ width: 16, height: 16 }).fill('#E3F2FD')
             Text(this.post.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ left: S_XS }).maxLines(1)
+            Text(' · ' + this.post.createdAt).fontSize(F_CAPT).fontColor(C_TEXT3)
           }.flexShrink(1)
           Blank()
           Text('❤ ' + (this.post.likes > 999 ? (this.post.likes/1000).toFixed(1) + 'k' : this.post.likes.toString()))
@@ -85,6 +86,14 @@ import router from '@ohos.router'
   @State isRefreshing: boolean = false
   @State leftPosts: Post[] = []
   @State rightPosts: Post[] = []
+  @State showTopBtn: boolean = false
+  private leftScroller: Scroller = new Scroller()
+  private rightScroller: Scroller = new Scroller()
+
+  scrollToTop(): void {
+    this.leftScroller.scrollToIndex(0); this.rightScroller.scrollToIndex(0)
+    this.showTopBtn = false
+  }
 
   aboutToAppear(): void {
     UserManager.getInstance().onFeedPage = this
@@ -160,17 +169,26 @@ import router from '@ohos.router'
           }.layoutWeight(1).width('100%').justifyContent(FlexAlign.Center)
         } else {
           Row() {
-              List() {
+              List({ scroller: this.leftScroller }) {
               ForEach(this.leftPosts, (post: Post) => {
                 ListItem() { PostCard({ post: post }) }.margin({ bottom: S_SM })
               }, (post: Post) => post.id)
             }.layoutWeight(1).padding({ left: S_MD, right: S_XS })
+            .onScrollIndex((idx: number) => { this.showTopBtn = idx > 5 })
 
-            List() {
+            List({ scroller: this.rightScroller }) {
               ForEach(this.rightPosts, (post: Post) => {
                 ListItem() { PostCard({ post: post }) }.margin({ bottom: S_SM })
               }, (post: Post) => post.id)
             }.layoutWeight(1).padding({ left: S_XS, right: S_MD })
+
+            if (this.showTopBtn) {
+              Button() { Text('↑').fontSize(20).fontColor('#FFFFFF') }
+              .width(40).height(40).borderRadius(20).backgroundColor(C_PRIMARY)
+              .shadow({ radius: 4, color: '#00000020', offsetY: 2 })
+              .position({ x: '85%', y: '85%' }).zIndex(2)
+              .onClick(() => { this.scrollToTop() })
+            }
           }.layoutWeight(1).width('100%').padding({ top: S_SM })
         }
       }
