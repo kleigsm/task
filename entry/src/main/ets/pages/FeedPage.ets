@@ -74,6 +74,7 @@ import router from '@ohos.router'
     }
     .width('100%').borderRadius(R_LG).backgroundColor(C_CARD)
     .shadow({ radius: 4, color: '#00000008', offsetY: 2 })
+    .transition(TransitionEffect.OPACITY.animation({ duration: 400, curve: Curve.EaseOut }))
     .onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: this.post.id } }) })
   }
 }
