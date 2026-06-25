@@ -65,6 +65,9 @@ import router from '@ohos.router'
           Blank()
           Text('❤ ' + (this.post.likes > 999 ? (this.post.likes/1000).toFixed(1) + 'k' : this.post.likes.toString()))
             .fontSize(10).fontColor(this.post.isLiked ? '#FF4757' : C_TEXT3)
+          if (this.post.shares > 0) {
+            Text('  ↗ ' + this.post.shares).fontSize(10).fontColor(C_TEXT3)
+          }
         }.width('100%').margin({ top: S_SM })
       }
       .padding({ left: S_MD, right: S_MD, top: S_MD, bottom: S_MD }).alignItems(HorizontalAlign.Start).width('100%')
