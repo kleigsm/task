@@ -105,15 +105,6 @@ import { promptAction } from '@kit.ArkUI'
     promptAction.showToast({ message: '已复制Prompt到剪贴板', duration: 1500 })
   }
 
-  sharePost(): void {
-    let shareText = this.post.title + '\n\n' + this.post.promptText
-    pasteboard.getSystemPasteboard().setData(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, shareText))
-    this.post.shares++
-    let ex = MOCK_POSTS.findIndex((x: Post) => x.id === this.post.id)
-    if (ex > -1) MOCK_POSTS[ex].shares = this.post.shares
-    promptAction.showToast({ message: '已复制分享内容', duration: 1500 })
-  }
-
   addComment(): void {
     if (!this.commentText.trim()) return
     let userId = UserManager.getInstance().getCurrentUser().id
@@ -209,11 +200,6 @@ import { promptAction } from '@kit.ArkUI'
               Text('💬').fontSize(22)
               Text(this.comments.length.toString()).fontSize(F_SM).fontColor(C_TEXT2).margin({ left: S_XS })
             }.margin({ left: 24 }).onClick(() => { this.showCommentInput = true })
-
-            Row() {
-              Text('↗').fontSize(20).fontColor(C_TEXT2)
-              Text(this.post.shares.toString()).fontSize(F_SM).fontColor(C_TEXT2).margin({ left: S_XS })
-            }.margin({ left: 24 }).onClick(() => { this.sharePost() })
 
             Blank()
           }.width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
