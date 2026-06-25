@@ -308,12 +308,10 @@ function avatarColor(name: string): string {
                   }
                   Text(cmt.content).fontSize(F_BODY).fontColor(C_TEXT1).margin({ top: 2 }).width('100%')
                   Row() {
-                    Text((cmt as Record<string, Object>)['_liked'] ? '❤️' : '🤍').fontSize(14)
+                    Text(cmt.liked ? '❤️' : '🤍').fontSize(14)
                       .onClick(() => {
-                        let rec = cmt as Record<string, Object>
-                        let liked = !(rec['_liked'] as boolean)
-                        rec['_liked'] = liked
-                        cmt.likes += liked ? 1 : -1
+                        cmt.liked = !cmt.liked
+                        cmt.likes += cmt.liked ? 1 : -1
                         this.comments = [...this.comments]
                       })
                     Text(cmt.likes.toString()).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ left: S_XS, right: S_LG })

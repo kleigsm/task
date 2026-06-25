@@ -5,7 +5,7 @@
 
 @Observed export class Comment {
   id: string = ''; postId: string = ''; user: User = new User(); content: string = ''; likes: number = 0
-  createdAt: string = ''; replyTo: string = ''; replies: Comment[] = []
+  createdAt: string = ''; replyTo: string = ''; replies: Comment[] = []; liked: boolean = false
 }
 
 @Observed export class Post {
