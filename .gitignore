@@ -10,3 +10,6 @@
 /.clang-tidy
 **/.test
 /.appanalyzer
+*.db
+*.db-shm
+*.db-wal
