@@ -16,9 +16,16 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
 @Entry @Component struct Index {
   @State tab: number = 0
   @State unread: number = 0
+  @State connected: boolean = false
   private userMgr: UserManager = UserManager.getInstance()
 
   aboutToAppear(): void {
+    // Quick connect attempt first (dev mode / no token)
+    api.connect('ws://127.0.0.1:3000', '')
+    // Check connection status periodically
+    let self = this
+    setInterval(() => { self.connected = api.isConnected() }, 2000)
+
     api.onMessage((type: string, data: Record<string, Object>) => {
       // Sync user's likes/collects/follows from Bridge
       if (type === 'user:likes' && data['postIds']) {
@@ -104,6 +111,12 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
 
   build() {
     Column() {
+      if (!this.connected) {
+        Row() {
+          Circle({ width: 6, height: 6 }).fill('#FF3B30')
+          Text(' 离线模式 - 数据不会同步').fontSize(10).fontColor('#FF3B30')
+        }.width('100%').height(22).justifyContent(FlexAlign.Center).backgroundColor('#FFF5F5')
+      }
       Tabs({ index: this.tab }) {
         TabContent() { FeedPage() }
         TabContent() { SearchPage() }

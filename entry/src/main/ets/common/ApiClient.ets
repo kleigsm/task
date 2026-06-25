@@ -22,6 +22,9 @@ export class ApiClient {
   isConnected(): boolean { return this.connected }
 
   connect(url: string, token: string): void {
+    // If same URL and token, skip reconnect
+    if (this.connected && this.url === url && this.token === token) return
+    if (this.ws) { try { this.ws.close({ code: 1000, reason: 'reconnect' }) } catch (_e) {}; this.ws = null; this.connected = false }
     this.url = url; this.token = token
     try {
       this.ws = webSocket.createWebSocket()
