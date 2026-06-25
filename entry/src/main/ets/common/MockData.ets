@@ -83,18 +83,18 @@ export const MOCK_POSTS: Post[] = [
 export const MOCK_COMMENTS: Record<string, Comment[]> = {
   'p1': [
     { id: 'c1', postId: 'p1', user: MOCK_USERS[1], content: '太好用了！格式完全正确！', likes: 234, createdAt: '06-21', replyTo: '', replies: [
-      { id: 'c1r1', postId: 'p1', user: MOCK_USERS[0], content: '感谢反馈！后续会更新更多模板', likes: 56, createdAt: '06-21', replyTo: 'c1', replies: [] }
-    ]},
-    { id: 'c2', postId: 'p1', user: MOCK_USERS[3], content: '建议加一个JSONL模式', likes: 89, createdAt: '06-20', replyTo: '', replies: [] },
+      { id: 'c1r1', postId: 'p1', user: MOCK_USERS[0], content: '感谢反馈！后续会更新更多模板', likes: 56, createdAt: '06-21', replyTo: 'c1', replies: [], liked: false }
+    ], liked: false },
+    { id: 'c2', postId: 'p1', user: MOCK_USERS[3], content: '建议加一个JSONL模式', likes: 89, createdAt: '06-20', replyTo: '', replies: [], liked: false },
   ],
   'p3': [
-    { id: 'c4', postId: 'p3', user: MOCK_USERS[2], content: '太强了！能不能出Python版？', likes: 156, createdAt: '06-19', replyTo: '', replies: [] },
+    { id: 'c4', postId: 'p3', user: MOCK_USERS[2], content: '太强了！能不能出Python版？', likes: 156, createdAt: '06-19', replyTo: '', replies: [], liked: false },
   ],
   'p4': [
-    { id: 'c6', postId: 'p4', user: MOCK_USERS[3], content: 'VibeCoding真的是未来！', likes: 312, createdAt: '06-18', replyTo: '', replies: [] },
+    { id: 'c6', postId: 'p4', user: MOCK_USERS[3], content: 'VibeCoding真的是未来！', likes: 312, createdAt: '06-18', replyTo: '', replies: [], liked: false },
   ],
   'p8': [
-    { id: 'c8', postId: 'p8', user: MOCK_USERS[2], content: '我也是靠AI做副业！', likes: 567, createdAt: '06-14', replyTo: '', replies: [] },
+    { id: 'c8', postId: 'p8', user: MOCK_USERS[2], content: '我也是靠AI做副业！', likes: 567, createdAt: '06-14', replyTo: '', replies: [], liked: false },
   ],
 }
 
