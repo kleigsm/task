@@ -76,15 +76,8 @@ function avatarColor(name: string): string {
 
   @State likeScale: number = 1
   @State collectScale: number = 1
-  @State showHearts: boolean = false
-  @State heartBurst: number[] = [1,2,3,4,5,6]
   @State isFollowingAuthor: boolean = false
   @StorageLink('profileVersion') @Watch('onProfileChanged') _pv: number = 0
-
-  burstHearts(): void {
-    this.showHearts = true
-    setTimeout(() => { this.showHearts = false }, 600)
-  }
 
   syncFollowState(): void {
     if (this.post && this.post.user) {
@@ -108,7 +101,6 @@ function avatarColor(name: string): string {
     p['postId'] = this.postId; p['userId'] = userId; p['authorId'] = authorId
     OfflineQueue.getInstance().enqueue('post:like', p)
     this.likeScale = 1.8; animateTo({ duration: 200, curve: Curve.EaseOut }, () => { this.likeScale = 1 })
-    if (this.isLiked) this.burstHearts()
   }
   toggleCollect(): void {
     this.isCollected = !this.isCollected; this.collects += this.isCollected ? 1 : -1
@@ -237,20 +229,9 @@ function avatarColor(name: string): string {
 
           // Action bar
           Row() {
-            Stack() {
-              if (this.showHearts) {
-                ForEach(this.heartBurst, (i: number) => {
-                  Text(['❤️','🧡','💛','💜','💙','💚'][i-1] || '❤️')
-                    .fontSize(14 + i * 3).opacity(1)
-                    .offset({ x: (i - 3) * 18, y: -20 - i * 8 })
-                    .opacity(this.showHearts ? 1 : 0)
-                    .animation({ duration: 400, curve: Curve.EaseOut })
-                }, (i: number) => i.toString())
-              }
-              Row() {
+            Row() {
               Text(this.isLiked ? '❤️' : '🤍').fontSize(22).scale({ x: this.likeScale, y: this.likeScale })
               Text(this.likes.toString()).fontSize(F_SM).fontColor(C_TEXT2).margin({ left: S_XS })
-              }
             }.onClick(() => { this.toggleLike() })
 
             Row() {
