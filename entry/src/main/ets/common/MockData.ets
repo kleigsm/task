@@ -87,11 +87,26 @@ export const MOCK_COMMENTS: Record<string, Comment[]> = {
     ], liked: false },
     { id: 'c2', postId: 'p1', user: MOCK_USERS[3], content: '建议加一个JSONL模式', likes: 89, createdAt: '06-20', replyTo: '', replies: [], liked: false },
   ],
+  'p2': [
+    { id: 'c3', postId: 'p2', user: MOCK_USERS[0], content: '这个合集太全了！赛博朋克风格直接拿来用', likes: 178, createdAt: '06-19', replyTo: '', replies: [], liked: false },
+    { id: 'c3r1', postId: 'p2', user: MOCK_USERS[2], content: '刚用了一组做海报，效果炸裂！', likes: 67, createdAt: '06-19', replyTo: '', replies: [], liked: false },
+  ],
   'p3': [
     { id: 'c4', postId: 'p3', user: MOCK_USERS[2], content: '太强了！能不能出Python版？', likes: 156, createdAt: '06-19', replyTo: '', replies: [], liked: false },
   ],
   'p4': [
-    { id: 'c6', postId: 'p4', user: MOCK_USERS[3], content: 'VibeCoding真的是未来！', likes: 312, createdAt: '06-18', replyTo: '', replies: [], liked: false },
+    { id: 'c5', postId: 'p4', user: MOCK_USERS[3], content: 'VibeCoding真的是未来！', likes: 312, createdAt: '06-18', replyTo: '', replies: [], liked: false },
+    { id: 'c5r1', postId: 'p4', user: MOCK_USERS[4], content: '24小时一个MVP，太震撼了', likes: 98, createdAt: '06-17', replyTo: '', replies: [], liked: false },
+  ],
+  'p5': [
+    { id: 'c7', postId: 'p5', user: MOCK_USERS[0], content: '照着指南写了第一个Skill，真的有用！', likes: 123, createdAt: '06-13', replyTo: '', replies: [], liked: false },
+  ],
+  'p6': [
+    { id: 'c9', postId: 'p6', user: MOCK_USERS[1], content: '产品经理看完直呼内行', likes: 89, createdAt: '06-15', replyTo: '', replies: [], liked: false },
+  ],
+  'p7': [
+    { id: 'c10', postId: 'p7', user: MOCK_USERS[4], content: 'Sora真的太强了，这20个模板够用一年', likes: 234, createdAt: '06-14', replyTo: '', replies: [], liked: false },
+    { id: 'c10r1', postId: 'p7', user: MOCK_USERS[2], content: '建议加一个分镜脚本的模板', likes: 45, createdAt: '06-14', replyTo: '', replies: [], liked: false },
   ],
   'p8': [
     { id: 'c8', postId: 'p8', user: MOCK_USERS[2], content: '我也是靠AI做副业！', likes: 567, createdAt: '06-14', replyTo: '', replies: [], liked: false },
