@@ -13,11 +13,14 @@ import { promptAction } from '@kit.ArkUI'
   @State comments: Comment[] = []
   @State commentText: string = ''
   @State showCommentInput: boolean = false
+  @State replyToCommentId: string = ''
+  @State replyToUserName: string = ''
   @State isLiked: boolean = false
   @State isCollected: boolean = false
   @State likes: number = 0
   @State collects: number = 0
   private postId: string = ''
+  private myUserId: string = UserManager.getInstance().getCurrentUser().id
 
   aboutToAppear(): void {
     UserManager.getInstance().onDetailPage = this
@@ -108,8 +111,28 @@ import { promptAction } from '@kit.ArkUI'
     if (!this.commentText.trim()) return
     let userId = UserManager.getInstance().getCurrentUser().id
     let authorId = this.post.user ? this.post.user.id : ''
-    api.addComment(this.postId, userId, this.commentText.trim(), authorId, '')
+    api.addComment(this.postId, userId, this.commentText.trim(), authorId, this.replyToCommentId)
     this.commentText = ''; this.showCommentInput = false
+    this.replyToCommentId = ''; this.replyToUserName = ''
+  }
+
+  startReply(cmt: Comment): void {
+    this.replyToCommentId = cmt.id
+    this.replyToUserName = cmt.user.displayName
+    this.showCommentInput = true
+  }
+
+  deleteComment(cmt: Comment): void {
+    // Remove locally (Bridge handles server-side via post:delete pattern)
+    let idx = this.comments.findIndex((c: Comment) => c.id === cmt.id)
+    if (idx > -1) this.comments.splice(idx, 1)
+    this.comments = [...this.comments]
+    // Also remove from MOCK_COMMENTS cache
+    let cached = MOCK_COMMENTS[this.postId]
+    if (cached) {
+      let ci = cached.findIndex((c: Comment) => c.id === cmt.id)
+      if (ci > -1) cached.splice(ci, 1)
+    }
   }
 
   build() {
@@ -166,6 +189,7 @@ import { promptAction } from '@kit.ArkUI'
             Row() {
               ForEach(this.post.tags, (t: string) => {
                 Text('#' + t).fontSize(F_CAPT).fontColor(C_PRIMARY).margin({ right: S_SM })
+                  .onClick(() => { router.pushUrl({ url: 'pages/SearchPage', params: { query: t } }) })
               })
             }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM })
           }
@@ -221,7 +245,12 @@ import { promptAction } from '@kit.ArkUI'
                   Text(cmt.content).fontSize(F_BODY).fontColor(C_TEXT1).margin({ top: 2 }).width('100%')
                   Row() {
                     Text('❤ ' + cmt.likes).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ right: S_LG })
-                    Text('回复').fontSize(F_CAPT).fontColor(C_TEXT3)
+                    Text('回复').fontSize(F_CAPT).fontColor(C_PRIMARY)
+                      .onClick(() => { this.startReply(cmt) })
+                    if (cmt.user.id === this.myUserId) {
+                      Text(' · 删除').fontSize(F_CAPT).fontColor(C_RED).margin({ left: S_LG })
+                        .onClick(() => { this.deleteComment(cmt) })
+                    }
                   }.margin({ top: S_XS })
                 }.layoutWeight(1).margin({ left: S_SM }).alignItems(HorizontalAlign.Start)
               }.width('100%')
@@ -248,14 +277,23 @@ import { promptAction } from '@kit.ArkUI'
 
       // Bottom comment input
       if (this.showCommentInput) {
-        Row() {
-          TextInput({ placeholder: '写下你的评论...', text: this.commentText })
+        Column() {
+          if (this.replyToUserName) {
+            Row() {
+              Text('回复 @' + this.replyToUserName).fontSize(F_CAPT).fontColor(C_PRIMARY)
+              Text(' ✕').fontSize(F_CAPT).fontColor(C_TEXT3)
+                .onClick(() => { this.replyToCommentId = ''; this.replyToUserName = '' })
+            }.padding({ left: S_LG, top: S_XS, bottom: S_XS }).width('100%')
+          }
+          Row() {
+          TextInput({ placeholder: this.replyToUserName ? '回复 @' + this.replyToUserName + '...' : '写下你的评论...', text: this.commentText })
             .fontColor(C_TEXT1).fontSize(F_BODY).backgroundColor(C_CARD).borderRadius(20)
             .borderWidth(1).borderColor(C_BORDER).layoutWeight(1).height(40).padding({ left: S_LG })
             .onChange((v: string) => { this.commentText = v }).onSubmit(() => { this.addComment() })
           Text('发送').fontSize(F_BODY).fontColor(this.commentText.trim() ? C_PRIMARY : C_TEXT3)
             .margin({ left: S_MD }).fontWeight(FontWeight.Bold).onClick(() => { this.addComment() })
         }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM, bottom: S_SM }).backgroundColor(C_CARD).borderWidth({ top: 0.5 }).borderColor(C_BORDER)
+        }.width('100%')
       }
     }.width('100%').height('100%').backgroundColor(C_BG)
   }

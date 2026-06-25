@@ -21,20 +21,28 @@ import router from '@ohos.router'
         Text('').width(24)
       }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM + 2, bottom: S_SM }).backgroundColor(C_CARD)
 
-      List() {
-        ForEach(this.posts, (p: Post) => {
-          ListItem() {
-            Row() {
-              Text('⭐').fontSize(18).margin({ right: S_MD })
-              Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Medium).maxLines(1).layoutWeight(1)
-              Text(p.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ right: S_MD })
-              Button('×').fontSize(F_LG).fontColor(C_TEXT3).backgroundColor(Color.Transparent).width(32).height(32)
-                .onClick(() => { this.remove(p.id) })
-            }.width('100%').padding({ left: S_LG, right: S_MD, top: S_MD, bottom: S_MD })
-            .onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) })
-          }
-        }, (p: Post) => p.id)
-      }.layoutWeight(1).width('100%')
+      if (this.posts.length === 0) {
+        Column() {
+          Text('⭐').fontSize(48).margin({ bottom: S_MD })
+          Text('还没有收藏').fontSize(F_BODY).fontColor(C_TEXT2)
+          Text('去发现好内容吧！').fontSize(F_CAPT).fontColor(C_TEXT3).margin({ top: S_XS })
+        }.layoutWeight(1).width('100%').justifyContent(FlexAlign.Center)
+      } else {
+        List() {
+          ForEach(this.posts, (p: Post) => {
+            ListItem() {
+              Row() {
+                Text('⭐').fontSize(18).margin({ right: S_MD })
+                Text(p.title).fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Medium).maxLines(1).layoutWeight(1)
+                Text(p.user.displayName).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ right: S_MD })
+                Button('×').fontSize(F_LG).fontColor(C_TEXT3).backgroundColor(Color.Transparent).width(32).height(32)
+                  .onClick(() => { this.remove(p.id) })
+              }.width('100%').padding({ left: S_LG, right: S_MD, top: S_MD, bottom: S_MD })
+              .onClick(() => { router.pushUrl({ url: 'pages/PostDetailPage', params: { postId: p.id } }) })
+            }
+          }, (p: Post) => p.id)
+        }.layoutWeight(1).width('100%')
+      }
     }.width('100%').height('100%').backgroundColor(C_BG)
   }
 }

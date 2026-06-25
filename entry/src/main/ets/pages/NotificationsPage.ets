@@ -57,8 +57,14 @@ class ConvItem {
 
       if (this.tab === 0) {
         // 通知
-        List() {
-          ForEach(this.notifications, (n: VNotification) => {
+        if (this.notifications.length === 0) {
+          Column() {
+            Text('🔔').fontSize(40).margin({ bottom: S_MD })
+            Text('暂无通知').fontSize(F_BODY).fontColor(C_TEXT2)
+          }.layoutWeight(1).width('100%').justifyContent(FlexAlign.Center)
+        } else {
+          List() {
+            ForEach(this.notifications, (n: VNotification) => {
             ListItem() {
               Row() {
                 Stack() {
@@ -80,7 +86,8 @@ class ConvItem {
               })
             }
           }, (n: VNotification) => n.id)
-        }.layoutWeight(1).width('100%')
+          }.layoutWeight(1).width('100%')
+        }
       } else {
         // 私信
         List() {

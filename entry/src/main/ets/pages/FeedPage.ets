@@ -143,19 +143,27 @@ import router from '@ohos.router'
           .onClick(() => { this.toggleSort() })
       }.width('100%').padding({ top: S_SM, bottom: S_SM }).backgroundColor(C_CARD)
 
-      Row() {
-          List() {
-          ForEach(this.leftPosts, (post: Post) => {
-            ListItem() { PostCard({ post: post }) }.margin({ bottom: S_SM })
-          }, (post: Post) => post.id)
-        }.layoutWeight(1).padding({ left: S_MD, right: S_XS })
+      if (this.leftPosts.length === 0 && this.rightPosts.length === 0) {
+        Column() {
+          Text('📝').fontSize(48).margin({ bottom: S_MD })
+          Text('还没有帖子').fontSize(F_BODY).fontColor(C_TEXT2)
+          Text('快来发布第一条吧！').fontSize(F_CAPT).fontColor(C_TEXT3).margin({ top: S_XS })
+        }.layoutWeight(1).width('100%').justifyContent(FlexAlign.Center)
+      } else {
+        Row() {
+            List() {
+            ForEach(this.leftPosts, (post: Post) => {
+              ListItem() { PostCard({ post: post }) }.margin({ bottom: S_SM })
+            }, (post: Post) => post.id)
+          }.layoutWeight(1).padding({ left: S_MD, right: S_XS })
 
-        List() {
-          ForEach(this.rightPosts, (post: Post) => {
-            ListItem() { PostCard({ post: post }) }.margin({ bottom: S_SM })
-          }, (post: Post) => post.id)
-        }.layoutWeight(1).padding({ left: S_XS, right: S_MD })
-      }.layoutWeight(1).width('100%').padding({ top: S_SM })
+          List() {
+            ForEach(this.rightPosts, (post: Post) => {
+              ListItem() { PostCard({ post: post }) }.margin({ bottom: S_SM })
+            }, (post: Post) => post.id)
+          }.layoutWeight(1).padding({ left: S_XS, right: S_MD })
+        }.layoutWeight(1).width('100%').padding({ top: S_SM })
+      }
     }
     .width('100%').height('100%').backgroundColor(C_BG)
   }

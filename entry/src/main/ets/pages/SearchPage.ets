@@ -14,6 +14,11 @@ import { preferences } from '@kit.ArkData'
   private prefs: preferences.Preferences | null = null
 
   aboutToAppear(): void {
+    let params = router.getParams() as Record<string, Object>
+    if (params && params['query']) {
+      let q = params['query'] as string
+      if (q) { this.query = q; this.doSearch(q) }
+    }
     let ctx = this.getUIContext().getHostContext()
     if (ctx) {
       preferences.getPreferences(ctx, 'vbdog_search').then(p => {
