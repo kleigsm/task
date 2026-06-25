@@ -82,8 +82,9 @@ import { preferences } from '@kit.ArkData'
           .backgroundColor(C_PRIMARY).borderRadius(20).height(36).padding({ left: S_XL, right: S_XL })
           .enabled(!this.submitting && this.title.trim().length > 0)
           .onClick(() => { this.submit() })
-        if (this.draftSaved) {
-          Text('✓ 已自动保存').fontSize(F_CAPT).fontColor(C_TEXT3)
+        if (this.title || this.promptText) {
+          Text('草稿已保存').fontSize(F_CAPT).fontColor(C_PRIMARY)
+            .opacity(this.draftSaved ? 1 : 0.5)
         }
       }.width('100%').padding({ left: S_LG, right: S_LG, top: S_SM + 2, bottom: S_SM }).backgroundColor(C_CARD)
 

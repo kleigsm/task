@@ -52,6 +52,11 @@ import router from '@ohos.router'
         Text(this.post.title).fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
           .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis }).width('100%').lineHeight(20)
 
+        if (this.post.content) {
+          Text(this.post.content).fontSize(F_CAPT).fontColor(C_TEXT3)
+            .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).width('100%').margin({ top: S_XS })
+        }
+
         Row() {
           Row() {
             Circle({ width: 16, height: 16 }).fill('#E3F2FD')
@@ -143,27 +148,34 @@ import router from '@ohos.router'
           .onClick(() => { this.toggleSort() })
       }.width('100%').padding({ top: S_SM, bottom: S_SM }).backgroundColor(C_CARD)
 
-      if (this.leftPosts.length === 0 && this.rightPosts.length === 0) {
-        Column() {
-          Text('📝').fontSize(48).margin({ bottom: S_MD })
-          Text('还没有帖子').fontSize(F_BODY).fontColor(C_TEXT2)
-          Text('快来发布第一条吧！').fontSize(F_CAPT).fontColor(C_TEXT3).margin({ top: S_XS })
-        }.layoutWeight(1).width('100%').justifyContent(FlexAlign.Center)
-      } else {
-        Row() {
-            List() {
-            ForEach(this.leftPosts, (post: Post) => {
-              ListItem() { PostCard({ post: post }) }.margin({ bottom: S_SM })
-            }, (post: Post) => post.id)
-          }.layoutWeight(1).padding({ left: S_MD, right: S_XS })
+        Refresh({ refreshing: $$this.isRefreshing }) {
+        if (this.leftPosts.length === 0 && this.rightPosts.length === 0) {
+          Column() {
+            Text('📝').fontSize(48).margin({ bottom: S_MD })
+            Text('还没有帖子').fontSize(F_BODY).fontColor(C_TEXT2)
+            Text('快来发布第一条吧！').fontSize(F_CAPT).fontColor(C_TEXT3).margin({ top: S_XS })
+          }.layoutWeight(1).width('100%').justifyContent(FlexAlign.Center)
+        } else {
+          Row() {
+              List() {
+              ForEach(this.leftPosts, (post: Post) => {
+                ListItem() { PostCard({ post: post }) }.margin({ bottom: S_SM })
+              }, (post: Post) => post.id)
+            }.layoutWeight(1).padding({ left: S_MD, right: S_XS })
 
-          List() {
-            ForEach(this.rightPosts, (post: Post) => {
-              ListItem() { PostCard({ post: post }) }.margin({ bottom: S_SM })
-            }, (post: Post) => post.id)
-          }.layoutWeight(1).padding({ left: S_XS, right: S_MD })
-        }.layoutWeight(1).width('100%').padding({ top: S_SM })
+            List() {
+              ForEach(this.rightPosts, (post: Post) => {
+                ListItem() { PostCard({ post: post }) }.margin({ bottom: S_SM })
+              }, (post: Post) => post.id)
+            }.layoutWeight(1).padding({ left: S_XS, right: S_MD })
+          }.layoutWeight(1).width('100%').padding({ top: S_SM })
+        }
       }
+      .onRefreshing(() => {
+        this.isRefreshing = true
+        this.filterPosts(this.activeCat)
+        setTimeout(() => { this.isRefreshing = false }, 1000)
+      })
     }
     .width('100%').height('100%').backgroundColor(C_BG)
   }

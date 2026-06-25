@@ -8,6 +8,13 @@ import router from '@ohos.router'
 import { pasteboard } from '@kit.BasicServicesKit'
 import { promptAction } from '@kit.ArkUI'
 
+function avatarColor(name: string): string {
+  let hash = 0
+  for (let i = 0; i < name.length; i++) { hash = name.charCodeAt(i) + ((hash << 5) - hash) }
+  let colors = ['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD','#98D8C8','#F7DC6F','#BB8FCE','#85C1E9']
+  return colors[Math.abs(hash) % colors.length]
+}
+
 @Entry @Component struct PostDetailPage {
   @State post: Post = new Post()
   @State comments: Comment[] = []
@@ -19,8 +26,38 @@ import { promptAction } from '@kit.ArkUI'
   @State isCollected: boolean = false
   @State likes: number = 0
   @State collects: number = 0
+  @State isEditing: boolean = false
+  @State editTitle: string = ''
+  @State editContent: string = ''
+  @State editPrompt: string = ''
   private postId: string = ''
   private myUserId: string = UserManager.getInstance().getCurrentUser().id
+
+  isMyPost(): boolean {
+    return this.post.user && this.post.user.id === this.myUserId
+  }
+
+  startEdit(): void {
+    this.editTitle = this.post.title
+    this.editContent = this.post.content
+    this.editPrompt = this.post.promptText
+    this.isEditing = true
+  }
+
+  saveEdit(): void {
+    if (!this.editTitle.trim()) return
+    this.post.title = this.editTitle.trim()
+    this.post.content = this.editContent.trim()
+    this.post.promptText = this.editPrompt.trim()
+    // Sync to MOCK_POSTS
+    let ex = MOCK_POSTS.findIndex((x: Post) => x.id === this.post.id)
+    if (ex > -1) MOCK_POSTS[ex] = this.post
+    this.isEditing = false
+  }
+
+  cancelEdit(): void {
+    this.isEditing = false
+  }
 
   aboutToAppear(): void {
     UserManager.getInstance().onDetailPage = this
@@ -148,13 +185,21 @@ import { promptAction } from '@kit.ArkUI'
         Column() {
           // Author
           Row() {
-            Circle({ width: 40, height: 40 }).fill('#E3F2FD')
+            Circle({ width: 40, height: 40 }).fill(avatarColor(this.post.user.displayName))
+            Text(this.post.user.displayName[0]?.toUpperCase() || '?').fontSize(16).fontColor('#FFFFFF').fontWeight(FontWeight.Bold)
+              .position({ x: 12, y: 10 })
             Column() {
               Text(this.post.user.displayName).fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
               Text('Lv.' + this.post.user.level + ' · ' + this.post.createdAt).fontSize(F_CAPT).fontColor(C_TEXT3)
             }.margin({ left: S_MD }).alignItems(HorizontalAlign.Start)
             .onClick(() => { router.pushUrl({ url: 'pages/UserPage', params: { userId: this.post.user.id } }) })
             Blank()
+            if (this.isMyPost() && !this.isEditing) {
+              Button('编辑').fontSize(F_SM).fontColor(C_PRIMARY)
+                .backgroundColor(C_BG).borderRadius(16).height(30).padding({ left: S_MD, right: S_MD })
+                .borderWidth(1).borderColor(C_PRIMARY)
+                .onClick(() => { this.startEdit() }).margin({ right: S_SM })
+            }
             Button(this.isFollowingAuthor ? '已关注' : '+ 关注').fontSize(F_SM)
               .fontColor(this.isFollowingAuthor ? C_TEXT2 : '#FFFFFF')
               .backgroundColor(this.isFollowingAuthor ? C_BG : C_PRIMARY).borderRadius(16).height(30)
@@ -168,13 +213,30 @@ import { promptAction } from '@kit.ArkUI'
           }.width('100%').padding(S_LG).backgroundColor(C_CARD)
 
           // Title
-          Text(this.post.title).fontSize(F_H2).fontColor(C_TEXT1).fontWeight(FontWeight.Bold).width('100%')
-            .padding({ left: S_LG, right: S_LG, top: S_LG }).lineHeight(28)
-
-          // Desc
-          if (this.post.content) {
-            Text(this.post.content).fontSize(F_BODY).fontColor(C_TEXT2).width('100%')
-              .padding({ left: S_LG, right: S_LG, top: S_SM }).lineHeight(22)
+          if (this.isEditing) {
+            TextInput({ text: this.editTitle }).fontSize(F_H2).fontColor(C_TEXT1).fontWeight(FontWeight.Bold)
+              .width('100%').padding({ left: S_LG, right: S_LG, top: S_LG })
+              .onChange((v: string) => { this.editTitle = v })
+            TextArea({ text: this.editContent }).fontSize(F_BODY).fontColor(C_TEXT1)
+              .width('100%').padding({ left: S_LG, right: S_LG, top: S_SM }).height(80)
+              .onChange((v: string) => { this.editContent = v })
+            TextArea({ text: this.editPrompt }).fontSize(F_SM).fontColor(C_TEXT1).fontFamily('monospace')
+              .width('100%').padding({ left: S_LG, right: S_LG, top: S_SM }).height(120)
+              .onChange((v: string) => { this.editPrompt = v })
+            Row() {
+              Button('保存').fontSize(F_BODY).fontColor('#FFFFFF').backgroundColor(C_PRIMARY).borderRadius(18).height(36)
+                .onClick(() => { this.saveEdit() })
+              Button('取消').fontSize(F_BODY).fontColor(C_TEXT2).backgroundColor(C_BG).borderRadius(18).height(36)
+                .margin({ left: S_MD }).onClick(() => { this.cancelEdit() })
+            }.padding({ left: S_LG, top: S_MD }).width('100%')
+          } else {
+            Text(this.post.title).fontSize(F_H2).fontColor(C_TEXT1).fontWeight(FontWeight.Bold).width('100%')
+              .padding({ left: S_LG, right: S_LG, top: S_LG }).lineHeight(28)
+            // Desc
+            if (this.post.content) {
+              Text(this.post.content).fontSize(F_BODY).fontColor(C_TEXT2).width('100%')
+                .padding({ left: S_LG, right: S_LG, top: S_SM }).lineHeight(22)
+            }
           }
 
           // Category + model
@@ -236,7 +298,9 @@ import { promptAction } from '@kit.ArkUI'
           ForEach(this.comments, (cmt: Comment) => {
             Column() {
               Row() {
-                Circle({ width: 32, height: 32 }).fill('#E3F2FD')
+                Circle({ width: 32, height: 32 }).fill(avatarColor(cmt.user.displayName))
+                Text(cmt.user.displayName[0]?.toUpperCase() || '?').fontSize(12).fontColor('#FFFFFF').fontWeight(FontWeight.Bold)
+                  .position({ x: 10, y: 8 })
                 Column() {
                   Row() {
                     Text(cmt.user.displayName).fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
@@ -244,7 +308,15 @@ import { promptAction } from '@kit.ArkUI'
                   }
                   Text(cmt.content).fontSize(F_BODY).fontColor(C_TEXT1).margin({ top: 2 }).width('100%')
                   Row() {
-                    Text('❤ ' + cmt.likes).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ right: S_LG })
+                    Text((cmt as Record<string, Object>)['_liked'] ? '❤️' : '🤍').fontSize(14)
+                      .onClick(() => {
+                        let rec = cmt as Record<string, Object>
+                        let liked = !(rec['_liked'] as boolean)
+                        rec['_liked'] = liked
+                        cmt.likes += liked ? 1 : -1
+                        this.comments = [...this.comments]
+                      })
+                    Text(cmt.likes.toString()).fontSize(F_CAPT).fontColor(C_TEXT3).margin({ left: S_XS, right: S_LG })
                     Text('回复').fontSize(F_CAPT).fontColor(C_PRIMARY)
                       .onClick(() => { this.startReply(cmt) })
                     if (cmt.user.id === this.myUserId) {
@@ -260,7 +332,9 @@ import { promptAction } from '@kit.ArkUI'
                 ForEach(cmt.replies, (r: Comment) => {
                   Row() {
                     Text('↳').fontSize(F_SM).fontColor(C_TEXT3).margin({ right: S_XS })
-                    Circle({ width: 24, height: 24 }).fill('#E3F2FD').margin({ right: S_SM })
+                    Circle({ width: 24, height: 24 }).fill(avatarColor(r.user.displayName)).margin({ right: S_SM })
+                    Text(r.user.displayName[0]?.toUpperCase() || '?').fontSize(10).fontColor('#FFFFFF').fontWeight(FontWeight.Bold)
+                      .position({ x: 7, y: 5 })
                     Column() {
                       Text(r.user.displayName).fontSize(F_SM).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
                       Text(r.content).fontSize(F_BODY).fontColor(C_TEXT1)
