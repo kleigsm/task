@@ -4,6 +4,7 @@ import { Post, Comment, User } from '../common/Models'
 import { UserManager } from '../common/UserManager'
 import { MOCK_POSTS, MOCK_COMMENTS } from '../common/MockData'
 import { api } from '../common/ApiClient'
+import { OfflineQueue } from '../common/OfflineQueue'
 import router from '@ohos.router'
 import { pasteboard } from '@kit.BasicServicesKit'
 import { promptAction } from '@kit.ArkUI'
@@ -93,11 +94,12 @@ function avatarColor(name: string): string {
     if (this.isLiked) { um.likedPostIds.add(this.postId); um.saveSets(); um.notifyPages() }
     else { um.likedPostIds.delete(this.postId); um.saveSets(); um.notifyPages() }
     if (this.isLiked && this.post.user) { um.addLike(this.post.user.id) }
-    if (api.isConnected()) {
-      let userId = UserManager.getInstance().getCurrentUser().id
-      let authorId = this.post.user ? this.post.user.id : ''
-      api.toggleLike(this.postId, userId, authorId)
-    }
+    let userId = UserManager.getInstance().getCurrentUser().id
+    let authorId = this.post.user ? this.post.user.id : ''
+    // Use queue — sends immediately if online, queues if offline
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p['postId'] = this.postId; p['userId'] = userId; p['authorId'] = authorId
+    OfflineQueue.getInstance().enqueue('post:like', p)
     this.likeScale = 1.8; animateTo({ duration: 200, curve: Curve.EaseOut }, () => { this.likeScale = 1 })
   }
   toggleCollect(): void {
@@ -105,10 +107,10 @@ function avatarColor(name: string): string {
     let um = UserManager.getInstance()
     if (this.isCollected) { um.collectedPostIds.add(this.postId); um.saveSets(); um.notifyPages() }
     else { um.collectedPostIds.delete(this.postId); um.saveSets(); um.notifyPages() }
-    if (api.isConnected()) {
-      let userId = um.getCurrentUser().id
-      api.toggleCollect(this.postId, userId)
-    }
+    let userId = um.getCurrentUser().id
+    let p2: Record<string, Object> = {} as Record<string, Object>
+    p2['postId'] = this.postId; p2['userId'] = userId
+    OfflineQueue.getInstance().enqueue('post:collect', p2)
     this.collectScale = 1.8; animateTo({ duration: 200, curve: Curve.EaseOut }, () => { this.collectScale = 1 })
   }
   copyPrompt(): void {
@@ -120,7 +122,10 @@ function avatarColor(name: string): string {
     if (!this.commentText.trim()) return
     let userId = UserManager.getInstance().getCurrentUser().id
     let authorId = this.post.user ? this.post.user.id : ''
-    api.addComment(this.postId, userId, this.commentText.trim(), authorId, this.replyToCommentId)
+    let p: Record<string, Object> = {} as Record<string, Object>
+    p['postId'] = this.postId; p['userId'] = userId; p['content'] = this.commentText.trim()
+    p['authorId'] = authorId; p['replyTo'] = this.replyToCommentId
+    OfflineQueue.getInstance().enqueue('post:comment', p)
     this.commentText = ''; this.showCommentInput = false
     this.replyToCommentId = ''; this.replyToUserName = ''
   }
@@ -158,6 +163,8 @@ function avatarColor(name: string): string {
             Column() {
               Text(this.post.user.displayName).fontSize(F_BODY).fontColor(C_TEXT1).fontWeight(FontWeight.Medium)
               Text('Lv.' + this.post.user.level + ' · ' + this.post.createdAt).fontSize(F_CAPT).fontColor(C_TEXT3)
+            Text(' · 举报').fontSize(F_CAPT).fontColor(C_TEXT3)
+              .onClick(() => { promptAction.showToast({ message: '已提交举报，我们会尽快处理', duration: 1500 }) })
             }.margin({ left: S_MD }).alignItems(HorizontalAlign.Start)
             .onClick(() => { router.pushUrl({ url: 'pages/UserPage', params: { userId: this.post.user.id } }) })
             Blank()
@@ -266,6 +273,8 @@ function avatarColor(name: string): string {
                       Text(' · 删除').fontSize(F_CAPT).fontColor(C_RED).margin({ left: S_LG })
                         .onClick(() => { this.deleteComment(cmt) })
                     }
+                    Text(' · 举报').fontSize(F_CAPT).fontColor(C_TEXT3).margin({ left: S_LG })
+                      .onClick(() => { promptAction.showToast({ message: '已举报该评论', duration: 1500 }) })
                   }.margin({ top: S_XS })
                 }.layoutWeight(1).margin({ left: S_SM }).alignItems(HorizontalAlign.Start)
               }.width('100%')

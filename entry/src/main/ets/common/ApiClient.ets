@@ -21,6 +21,19 @@ export class ApiClient {
 
   isConnected(): boolean { return this.connected }
 
+  /** Generic send — used by OfflineQueue for deferred operations */
+  send(type: string, payload: Record<string, Object>): void {
+    let msg: ApiMessage = { type: type, payload: payload } as ApiMessage
+    let data: string = JSON.stringify(msg)
+    if (this.ws && this.connected) {
+      this.ws.send(data, (err: BusinessError) => { if (err) console.error('[Api] send error') })
+    } else {
+      // Queue for reconnect
+      let self = this
+      setTimeout(() => { self.send(type, payload) }, 500)
+    }
+  }
+
   connect(url: string, token: string): void {
     // If same URL and token, skip reconnect
     if (this.connected && this.url === url && this.token === token) return

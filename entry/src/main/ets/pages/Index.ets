@@ -8,6 +8,7 @@ import { Post } from '../common/Models'
 import { MOCK_POSTS } from '../common/MockData'
 import { UserManager } from '../common/UserManager'
 import { api } from '../common/ApiClient'
+import { OfflineQueue } from '../common/OfflineQueue'
 import router from '@ohos.router'
 import { preferences } from '@kit.ArkData'
 
@@ -65,6 +66,16 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
       } catch (_e) {
         api.connect('ws://127.0.0.1:3000', '')
       }
+      // Init offline queue & auto-flush when connected
+      OfflineQueue.getInstance().init(ctx)
+      // Check connection and flush queue periodically
+      let self = this
+      setInterval(() => {
+        if (api.isConnected() && OfflineQueue.getInstance().getQueuedCount() > 0) {
+          OfflineQueue.getInstance().flush()
+        }
+      }, 5000)
+
       this.userMgr.init(ctx).then(() => {
         if (!this.userMgr.isLoggedIn) {
           setTimeout(() => { router.pushUrl({ url: 'pages/LoginPage' }) }, 300)
