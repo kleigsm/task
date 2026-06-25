@@ -9,6 +9,7 @@ import { MOCK_POSTS } from '../common/MockData'
 import { UserManager } from '../common/UserManager'
 import { api } from '../common/ApiClient'
 import router from '@ohos.router'
+import { preferences } from '@kit.ArkData'
 
 interface TabItem { idx: number; title: string; icon: string; badge: number }
 
@@ -18,8 +19,6 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
   private userMgr: UserManager = UserManager.getInstance()
 
   aboutToAppear(): void {
-    // Connect to bridge immediately (always)
-    api.connect('ws://localhost:3000', '')
     api.onMessage((type: string, data: Record<string, Object>) => {
       // Sync user's likes/collects/follows from Bridge
       if (type === 'user:likes' && data['postIds']) {
@@ -49,6 +48,12 @@ interface TabItem { idx: number; title: string; icon: string; badge: number }
 
     let ctx = this.getUIContext().getHostContext()
     if (ctx) {
+      // Read token from Agent's shared preferences, then connect
+      preferences.getPreferences(ctx, 'coderemote_settings').then(p => {
+        p.get('auth_token', '').then((v: preferences.ValueType) => {
+          api.connect('ws://127.0.0.1:3000', v as string)
+        })
+      })
       this.userMgr.init(ctx).then(() => {
         if (!this.userMgr.isLoggedIn) {
           setTimeout(() => { router.pushUrl({ url: 'pages/LoginPage' }) }, 300)
