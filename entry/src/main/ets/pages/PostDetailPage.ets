@@ -43,7 +43,7 @@ function avatarColor(name: string): string {
           if (ex > -1) { MOCK_POSTS[ex] = p } else { MOCK_POSTS.unshift(p) }
           this.post = p; this.isLiked = p.isLiked; this.isCollected = p.isCollected
           this.likes = p.likes; this.collects = p.collects
-          this.comments = p.comments || []
+          this.comments = (p.comments && p.comments.length > 0) ? p.comments : (MOCK_COMMENTS[this.postId] || [])
           this.syncFollowState()
         }
         if (type === 'post:like_result' && (data['postId'] as string) === this.postId) {
